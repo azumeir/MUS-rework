@@ -1,0 +1,33 @@
+# Optional Local PostgreSQL & pgAdmin Service
+# Run with: docker compose up -d
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: mus_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password123
+      POSTGRES_DB: mus_auth
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./schema.sql:/docker-entrypoint-initdb.d/01_schema.sql
+      - ./seed.sql:/docker-entrypoint-initdb.d/02_seed.sql
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: mus_pgadmin
+    restart: always
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@murdoch.edu.au
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5050:80"
+    depends_on:
+      - postgres
+
+volumes:
+  pgdata:

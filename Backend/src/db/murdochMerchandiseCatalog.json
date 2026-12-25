@@ -1,0 +1,892 @@
+[
+  {
+    "name": "Murdoch 500ml Vacuum Bottle",
+    "sku": "MU-500ML-VACUUM-BOT-1",
+    "category": "Accessories",
+    "price": 24.95,
+    "stock_qty": 94,
+    "sizes": [
+      "500ml"
+    ],
+    "description": "Official Murdoch University double-walled stainless steel vacuum insulated drink bottle (500ml). Keeps beverages ice cold for 24 hours or piping hot for 12 hours.",
+    "image_url": "/assets/merch/varsity-vacuum-bottle-500ml.webp",
+    "is_featured": true,
+    "is_active": true
+  },
+  {
+    "name": "Murdoch Riviera Keytag - White/Red",
+    "sku": "MU-RIVIERA-KEYTAG-W-2",
+    "category": "Accessories",
+    "price": 4.95,
+    "stock_qty": 120,
+    "sizes": [
+      "One Size"
+    ],
+    "description": "Durable Murdoch University red and white split-ring acrylic keytag, perfect for student dorm keys, lockers, and car keys.",
+    "image_url": "/assets/merch/riviera-keytag-white-red.webp",
+    "is_featured": false,
+    "is_active": true
+  },
+  {
+    "name": "Murdoch Lanyard Poly Ribbed",
+    "sku": "MU-LANYARD-POLY-RIB-3",
+    "category": "Accessories",
+    "price": 3.95,
+    "stock_qty": 150,
+    "sizes": [
+      "One Size"
+    ],
+    "description": "Murdoch University ribbed polyester safety lanyard with quick-release swivel clip and breakaway clasp for campus ID cards.",
+    "image_url": "/assets/merch/ribbed-lanyard-red.webp",
+    "is_featured": false,
+    "is_active": true
+  },
+  {
+    "name": "Murdoch A5 Notebook Red 140pg",
+    "sku": "MU-A5-NOTEBOOK-RED-4",
+    "category": "Stationery",
+    "price": 6.49,
+    "stock_qty": 43,
+    "sizes": [
+      "A5"
+    ],
+    "description": "Premium Murdoch University bound notebook featuring 140 lined pages of fountain-pen-friendly FSC certified paper and red cover.",
+    "image_url": "/assets/merch/a5-notebook-140-pages-red.webp",
+    "is_featured": true,
+    "is_active": true
+  },
+  {
+    "name": "Murdoch A4 Notebook Red 140pg",
+    "sku": "MU-A4-NOTEBOOK-RED-5",
+    "category": "Stationery",
+    "price": 8.49,
+    "stock_qty": 83,
+    "sizes": [
+      "A4"
+    ],
+    "description": "Premium Murdoch University bound notebook featuring 140 lined pages of fountain-pen-friendly FSC certified paper and red cover.",
+    "image_url": "/assets/merch/a4-notebook-140-pages-red.webp",
+    "is_featured": true,
+    "is_active": true
+  },
+  {
+    "name": "Murdoch Red Cascade Coffee Cup 320ml",
+    "sku": "MU-RED-CASCADE-COFF-6",
+    "category": "Accessories",
+    "price": 16.95,
+    "stock_qty": 65,
+    "sizes": [
+      "320ml"
+    ],
+    "description": "Eco-friendly reusable Murdoch University travel coffee cup (320ml) with secure silicone lid and splash-proof grip band.",
+    "image_url": "/assets/merch/cascade-coffee-cup-320ml-red.webp",
+    "is_featured": true,
+    "is_active": true
+  },
+  {
+    "name": "Murdoch Napier Pen - Red",
+    "sku": "MU-RED-NAPIER-7",
+    "category": "Stationery",
+    "price": 2.5,
+    "stock_qty": 200,
+    "sizes": [
+      "One Size"
+    ],
+    "description": "Ergonomic smooth-flowing Murdoch University ballpoint pen with precision tungsten carbide ball and signature red barrel.",
+    "image_url": "/assets/merch/napier-pen-red.webp",
+    "is_featured": false,
+    "is_active": true
+  },
+  {
+    "name": "Murdoch Black Napier Pen",
+    "sku": "MU-BLACK-NAPIER-PEN-8",
+    "category": "Stationery",
+    "price": 2.5,
+    "stock_qty": 200,
+    "sizes": [
+      "One Size"
+    ],
+    "description": "Ergonomic smooth-flowing Murdoch University ballpoint pen with precision tungsten carbide ball and matte black barrel.",
+    "image_url": "/assets/merch/napier-pen-black.webp",
+    "is_featured": false,
+    "is_active": true
+  },
+  {
+    "name": "Murdoch Lapel Pin",
+    "sku": "MU-LAPEL-PIN-9",
+    "category": "Accessories",
+    "price": 7.95,
+    "stock_qty": 140,
+    "sizes": [
+      "One Size"
+    ],
+    "description": "Enamelled Murdoch University metal crest lapel pin with butterfly clutch back, ideal for graduation ceremonies and blazer wear.",
+    "image_url": null,
+    "is_featured": true,
+    "is_active": true
+  },
+  {
+    "name": "Murdoch Crew Sweatshirt - Grey Mens",
+    "sku": "MU-CREW-SWEATSHIRT-10",
+    "category": "Apparel",
+    "price": 79.95,
+    "stock_qty": 45,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "description": "Ultra-soft premium cotton-poly blend fleece crew sweatshirt featuring authentic Murdoch University varsity print and ribbed hem.",
+    "image_url": "/assets/merch/mens-crew-sweatshirt-grey.webp",
+    "is_featured": true,
+    "is_active": true
+  },
+  {
+    "name": "Murdoch Black Polyester Ribbed Lanyard",
+    "sku": "MU-BLACK-POLYESTER-11",
+    "category": "Accessories",
+    "price": 3.95,
+    "stock_qty": 42,
+    "sizes": [
+      "One Size"
+    ],
+    "description": "Murdoch University ribbed polyester safety lanyard with quick-release swivel clip and breakaway clasp for campus ID cards.",
+    "image_url": "/assets/merch/ribbed-lanyard-black.webp",
+    "is_featured": false,
+    "is_active": true
+  },
+  {
+    "name": "Murdoch Forensics T-Shirt - Ladies",
+    "sku": "MU-FORENSICS-T-SHIR-12",
+    "category": "Apparel",
+    "price": 29.95,
+    "stock_qty": 64,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "description": "Authentic Murdoch University merchandise sourced from the official Murdoch University campus store. High quality and Guild approved.",
+    "image_url": "/assets/merch/womens-forensics-t-shirt.webp",
+    "is_featured": false,
+    "is_active": true
+  },
+  {
+    "name": "Murdoch Branded Umbrella",
+    "sku": "MU-BRANDED-UMBRELLA-13",
+    "category": "Accessories",
+    "price": 39.95,
+    "stock_qty": 64,
+    "sizes": [
+      "One Size"
+    ],
+    "description": "Heavy-duty windproof Murdoch University golf-grade umbrella with reinforced fiberglass ribs and automatic push-button open.",
+    "image_url": "/assets/merch/umbrella.webp",
+    "is_featured": false,
+    "is_active": true
+  },
+  {
+    "name": "Murdoch Red Ladies Tshirt",
+    "sku": "MU-RED-LADIES-TSHIR-14",
+    "category": "Apparel",
+    "price": 39.95,
+    "stock_qty": 29,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "description": "Authentic Murdoch University merchandise sourced from the official Murdoch University campus store. High quality and Guild approved.",
+    "image_url": "/assets/merch/womens-t-shirt-red.webp",
+    "is_featured": false,
+    "is_active": true
+  },
+  {
+    "name": "Murdoch Geneva Soft Shell Jacket - Black Ladies",
+    "sku": "MU-GENEVA-SOFT-SHEL-15",
+    "category": "Apparel",
+    "price": 79.95,
+    "stock_qty": 103,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "description": "Weather-resistant Murdoch University softshell jacket with thermal fleece lining, storm flap, and zippered utility pockets.",
+    "image_url": "/assets/merch/softshell-jacket-black-ladies.webp",
+    "is_featured": false,
+    "is_active": true
+  },
+  {
+    "name": "Murdoch Hoodie Black Large Logo - Ladies",
+    "sku": "MU-HOODIE-BLACK-LAR-16",
+    "category": "Apparel",
+    "price": 89.95,
+    "stock_qty": 58,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "description": "Ultra-soft premium cotton-poly blend fleece hoodie featuring authentic Murdoch University varsity print, drawstring hood, and kangaroo pocket.",
+    "image_url": "/assets/merch/womens-large-logo-hoodie-black.webp",
+    "is_featured": true,
+    "is_active": true
+  },
+  {
+    "name": "Murdoch Hoodie Large Logo Mens - Grey/white",
+    "sku": "MU-HOODIE-LARGE-LOG-19",
+    "category": "Apparel",
+    "price": 89.95,
+    "stock_qty": 61,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "description": "Ultra-soft premium cotton-poly blend fleece hoodie featuring authentic Murdoch University varsity print, drawstring hood, and kangaroo pocket.",
+    "image_url": "/assets/merch/mens-large-logo-hoodie-grey-white.webp",
+    "is_featured": true,
+    "is_active": true
+  },
+  {
+    "name": "Murdoch Zip Hoodie Red - Ladies",
+    "sku": "MU-ZIP-HOODIE-RED-L-20",
+    "category": "Apparel",
+    "price": 89.95,
+    "stock_qty": 63,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "description": "Ultra-soft premium cotton-poly blend fleece hoodie featuring authentic Murdoch University varsity print, drawstring hood, and kangaroo pocket.",
+    "image_url": "/assets/merch/womens-zip-hoodie-red.webp",
+    "is_featured": true,
+    "is_active": true
+  },
+  {
+    "name": "Murdoch Zip Hoodie Black - Mens",
+    "sku": "MU-ZIP-HOODIE-BLACK-23",
+    "category": "Apparel",
+    "price": 89.95,
+    "stock_qty": 36,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "description": "Ultra-soft premium cotton-poly blend fleece hoodie featuring authentic Murdoch University varsity print, drawstring hood, and kangaroo pocket.",
+    "image_url": "/assets/merch/mens-zip-hoodie-black.webp",
+    "is_featured": true,
+    "is_active": true
+  },
+  {
+    "name": "Murdoch Zip Hoodie Black - Ladies",
+    "sku": "MU-ZIP-HOODIE-BLACK-24",
+    "category": "Apparel",
+    "price": 89.95,
+    "stock_qty": 60,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "description": "Ultra-soft premium cotton-poly blend fleece hoodie featuring authentic Murdoch University varsity print, drawstring hood, and kangaroo pocket.",
+    "image_url": "/assets/merch/womens-zip-hoodie-black.webp",
+    "is_featured": true,
+    "is_active": true
+  },
+  {
+    "name": "Murdoch Grey Hoodie - Mens",
+    "sku": "MU-GREY-HOODIE-MENS-26",
+    "category": "Apparel",
+    "price": 89.95,
+    "stock_qty": 31,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "description": "Ultra-soft premium cotton-poly blend fleece hoodie featuring authentic Murdoch University varsity print, drawstring hood, and kangaroo pocket.",
+    "image_url": "/assets/merch/mens-hoodie-grey.webp",
+    "is_featured": true,
+    "is_active": true
+  },
+  {
+    "name": "Murdoch Hoodie Grey/White Large Logo- Ladies",
+    "sku": "MU-HOODIE-GREY-WHIT-27",
+    "category": "Apparel",
+    "price": 89.95,
+    "stock_qty": 43,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "description": "Ultra-soft premium cotton-poly blend fleece hoodie featuring authentic Murdoch University varsity print, drawstring hood, and kangaroo pocket.",
+    "image_url": "/assets/merch/womens-large-logo-hoodie-grey-white.webp",
+    "is_featured": true,
+    "is_active": true
+  },
+  {
+    "name": "Murdoch Hoodie large logo Red - Ladies",
+    "sku": "MU-HOODIE-LARGE-LOG-28",
+    "category": "Apparel",
+    "price": 89.95,
+    "stock_qty": 68,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "description": "Ultra-soft premium cotton-poly blend fleece hoodie featuring authentic Murdoch University varsity print, drawstring hood, and kangaroo pocket.",
+    "image_url": "/assets/merch/womens-large-logo-hoodie-red.webp",
+    "is_featured": true,
+    "is_active": true
+  },
+  {
+    "name": "Murdoch Red Hoodie - Ladies",
+    "sku": "MU-RED-HOODIE-LADIE-29",
+    "category": "Apparel",
+    "price": 89.95,
+    "stock_qty": 62,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "description": "Ultra-soft premium cotton-poly blend fleece hoodie featuring authentic Murdoch University varsity print, drawstring hood, and kangaroo pocket.",
+    "image_url": "/assets/merch/womens-hoodie-red.webp",
+    "is_featured": true,
+    "is_active": true
+  },
+  {
+    "name": "Murdoch Victory Falls Tee EVOLUTION - HTR VT LT Maroon",
+    "sku": "MU-VICTORY-FALLS-TE-32",
+    "category": "MU League",
+    "price": 42.95,
+    "stock_qty": 67,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "description": "Heritage vintage collegiate MU League collection piece featuring distressed retro typography and ultra-soft washed cotton construction.",
+    "image_url": "/assets/merch/evolution-t-shirt-maroon.webp",
+    "is_featured": false,
+    "is_active": true
+  },
+  {
+    "name": "Murdoch Victory Falls Tee 1975 - HTR VT LT Maroon",
+    "sku": "MU-VICTORY-FALLS-TE-33",
+    "category": "MU League",
+    "price": 42.95,
+    "stock_qty": 67,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "description": "Heritage vintage collegiate MU League collection piece featuring distressed retro typography and ultra-soft washed cotton construction.",
+    "image_url": "/assets/merch/1975-t-shirt-maroon.webp",
+    "is_featured": false,
+    "is_active": true
+  },
+  {
+    "name": "Murdoch MU League Jersey Slub S/S - Washed White",
+    "sku": "MU-JERSEY-SLUB-S-S-34",
+    "category": "MU League",
+    "price": 47.95,
+    "stock_qty": 50,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "description": "Short-sleeve slub jersey t-shirt with vintage Murdoch brochure heritage typography.",
+    "image_url": "/assets/merch/short-sleeve-top-washed-white.webp",
+    "is_featured": false,
+    "is_active": true
+  },
+  {
+    "name": "Murdoch Tri-Flex Trapeze Tank BRANDMARK - Ivory",
+    "sku": "MU-TRI-FLEX-TRAPEZE-35",
+    "category": "MU League",
+    "price": 42.95,
+    "stock_qty": 99,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "description": "Heritage vintage collegiate MU League collection piece featuring distressed retro typography and ultra-soft washed cotton construction.",
+    "image_url": "/assets/merch/trapeze-tank-brandmark-ivory.webp",
+    "is_featured": false,
+    "is_active": true
+  },
+  {
+    "name": "Murdoch MU League 1991 Women's Hood Brandmark - White",
+    "sku": "MU-1991-WOMEN-S-HOO-38",
+    "category": "MU League",
+    "price": 97.95,
+    "stock_qty": 35,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "description": "Vintage white heavyweight pullover hoodie celebrating 1991 Murdoch University campus era.",
+    "image_url": "/assets/merch/womens-brandmark-hoodie-white.webp",
+    "is_featured": true,
+    "is_active": true
+  },
+  {
+    "name": "Murdoch MU League 1991 Women's Hood Evolution - White",
+    "sku": "MU-1991-WOMEN-S-HOO-39",
+    "category": "MU League",
+    "price": 97.95,
+    "stock_qty": 35,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "description": "White relaxed hoodie with vintage collegiate evolution shield graphic.",
+    "image_url": "/assets/merch/womens-evolution-hoodie-white.webp",
+    "is_featured": false,
+    "is_active": true
+  },
+  {
+    "name": "Murdoch Victory Falls Tee HERITAGE - HTR Garnet",
+    "sku": "MU-VICTORY-FALLS-TE-42",
+    "category": "MU League",
+    "price": 42.95,
+    "stock_qty": 51,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "description": "Heritage vintage collegiate MU League collection piece featuring distressed retro typography and ultra-soft washed cotton construction.",
+    "image_url": "/assets/merch/heritage-t-shirt-garnet.webp",
+    "is_featured": false,
+    "is_active": true
+  },
+  {
+    "name": "Murdoch Victory Falls Tee EVOLUTION - HTR Garnet",
+    "sku": "MU-VICTORY-FALLS-TE-43",
+    "category": "MU League",
+    "price": 42.95,
+    "stock_qty": 76,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "description": "Heritage vintage collegiate MU League collection piece featuring distressed retro typography and ultra-soft washed cotton construction.",
+    "image_url": "/assets/merch/evolution-t-shirt-garnet.webp",
+    "is_featured": false,
+    "is_active": true
+  },
+  {
+    "name": "Murdoch Ladies Health & Physical Education Polo Black/White",
+    "sku": "MU-LADIES-HEALTH-AM-48",
+    "category": "Uniforms & Lab",
+    "price": 39.95,
+    "stock_qty": 95,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "description": "High-performance moisture-wicking Murdoch University athletic polo engineered with breathable micro-mesh ventilation.",
+    "image_url": "/assets/merch/health-physical-education-ladies-polo-black-white.webp",
+    "is_featured": false,
+    "is_active": true
+  },
+  {
+    "name": "Murdoch Health and Physical Education Polo Black/Grey - Unisex",
+    "sku": "MU-HEALTH-AND-PHYSI-51",
+    "category": "Uniforms & Lab",
+    "price": 39.95,
+    "stock_qty": 73,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "description": "High-performance moisture-wicking Murdoch University athletic polo engineered with breathable micro-mesh ventilation.",
+    "image_url": "/assets/merch/health-and-physical-education-polo-black-grey-unisex.webp",
+    "is_featured": false,
+    "is_active": true
+  },
+  {
+    "name": "Murdoch Health and Physical Education Polo Black/Grey - Ladies",
+    "sku": "MU-HEALTH-AND-PHYSI-52",
+    "category": "Uniforms & Lab",
+    "price": 39.95,
+    "stock_qty": 76,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "description": "High-performance moisture-wicking Murdoch University athletic polo engineered with breathable micro-mesh ventilation.",
+    "image_url": "/assets/merch/health-and-physical-education-polo-black-grey-ladies.webp",
+    "is_featured": false,
+    "is_active": true
+  },
+  {
+    "name": "Murdoch Sport and Exercise Science Polo Unisex",
+    "sku": "MU-SPORT-AND-EXERCI-53",
+    "category": "Uniforms & Lab",
+    "price": 39.95,
+    "stock_qty": 64,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "description": "High-performance moisture-wicking Murdoch University athletic polo engineered with breathable micro-mesh ventilation.",
+    "image_url": "/assets/merch/sport-and-exercise-science-polo-unisex.webp",
+    "is_featured": false,
+    "is_active": true
+  },
+  {
+    "name": "Murdoch Sport and Exercise Science - Ladies",
+    "sku": "MU-SPORT-AND-EXERCI-54",
+    "category": "Uniforms & Lab",
+    "price": 39.95,
+    "stock_qty": 46,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "description": "High-performance moisture-wicking Murdoch University athletic polo engineered with breathable micro-mesh ventilation.",
+    "image_url": "/assets/merch/sport-and-exercise-science-ladies.webp",
+    "is_featured": false,
+    "is_active": true
+  },
+  {
+    "name": "Murdoch Polo Black/Red - Unisex",
+    "sku": "MU-POLO-BLACK-RED-U-55",
+    "category": "Uniforms & Lab",
+    "price": 39.95,
+    "stock_qty": 84,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "description": "Authentic Murdoch University merchandise sourced from the official Murdoch University campus store. High quality and Guild approved.",
+    "image_url": "/assets/merch/school-of-education-polo-black-red-unisex.webp",
+    "is_featured": false,
+    "is_active": true
+  },
+  {
+    "name": "Murdoch Nursing Polo Male",
+    "sku": "MU-NURSING-POLO-MAL-56",
+    "category": "Uniforms & Lab",
+    "price": 39.95,
+    "stock_qty": 64,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "description": "Accredited Murdoch University nursing & clinical healthcare scrub apparel, tailored for hospital ward placement comfort and durability.",
+    "image_url": "/assets/merch/nursing-polo-male.webp",
+    "is_featured": false,
+    "is_active": true
+  },
+  {
+    "name": "Murdoch Nursing Polo Ladies",
+    "sku": "MU-NURSING-POLO-LAD-57",
+    "category": "Uniforms & Lab",
+    "price": 39.95,
+    "stock_qty": 57,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "description": "Accredited Murdoch University nursing & clinical healthcare scrub apparel, tailored for hospital ward placement comfort and durability.",
+    "image_url": "/assets/merch/nursing-polo-ladies.webp",
+    "is_featured": false,
+    "is_active": true
+  },
+  {
+    "name": "Murdoch Forensics Polo - Mens",
+    "sku": "MU-FORENSICS-POLO-M-58",
+    "category": "Uniforms & Lab",
+    "price": 39.95,
+    "stock_qty": 84,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "description": "Authentic Murdoch University merchandise sourced from the official Murdoch University campus store. High quality and Guild approved.",
+    "image_url": "/assets/merch/forensics-polo-mens.webp",
+    "is_featured": false,
+    "is_active": true
+  },
+  {
+    "name": "Murdoch Forensics Polo - Ladies",
+    "sku": "MU-FORENSICS-POLO-L-59",
+    "category": "Uniforms & Lab",
+    "price": 39.95,
+    "stock_qty": 57,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "description": "Authentic Murdoch University merchandise sourced from the official Murdoch University campus store. High quality and Guild approved.",
+    "image_url": "/assets/merch/forensics-polo-ladies.webp",
+    "is_featured": false,
+    "is_active": true
+  },
+  {
+    "name": "Murdoch MU League Monterey Full Zip BRANDMARK - Black",
+    "sku": "MU-MONTEREY-FULL-Z-31",
+    "category": "MU League",
+    "price": 114.95,
+    "stock_qty": 30,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "description": "Premium MU League Monterey jacket with full zipper, tonal varsity brandmark, and thermal insulation.",
+    "image_url": "/assets/merch/monterey-brandmark-full-zip-black.webp",
+    "is_featured": true,
+    "is_active": true
+  },
+  {
+    "name": "Murdoch MU League Tri-Flex Trapeze Tank Evolution - Dusty Rose",
+    "sku": "MU-TRI-FLEX-TRAPEZ-36",
+    "category": "MU League",
+    "price": 42.95,
+    "stock_qty": 40,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "description": "Soft heather dusty rose tank top celebrating Murdoch University's design evolution.",
+    "image_url": "/assets/merch/trapeze-tank-evolution-dusty-rose.webp",
+    "is_featured": false,
+    "is_active": true
+  },
+  {
+    "name": "Murdoch MU League Tri-Flex Trapeze Tank 1st Brochure - Ivory",
+    "sku": "MU-TRI-FLEX-TRAPEZ-37",
+    "category": "MU League",
+    "price": 42.95,
+    "stock_qty": 40,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "description": "Ivory trapeze tank top with commemorative 1st Murdoch brochure collegiate archival graphic.",
+    "image_url": "/assets/merch/trapeze-tank-1st-brochure-ivory.webp",
+    "is_featured": false,
+    "is_active": true
+  },
+  {
+    "name": "Murdoch MU League Victory Falls Tee Heritage - Slate",
+    "sku": "MU-VICTORY-FALLS-T-40",
+    "category": "MU League",
+    "price": 42.95,
+    "stock_qty": 45,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "description": "Variegated slate grey tee with vintage Murdoch University heritage badge.",
+    "image_url": "/assets/merch/heritage-t-shirt-var-slate.webp",
+    "is_featured": false,
+    "is_active": true
+  },
+  {
+    "name": "Murdoch MU League Victory Falls Tee Wordmark - Garnet",
+    "sku": "MU-VICTORY-FALLS-T-41",
+    "category": "MU League",
+    "price": 42.95,
+    "stock_qty": 50,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "description": "Heather garnet vintage t-shirt featuring classic Murdoch wordmark across the chest.",
+    "image_url": "/assets/merch/wordmark-t-shirt-garnet.webp",
+    "is_featured": false,
+    "is_active": true
+  },
+  {
+    "name": "Murdoch MU League All American Tee Brandmark - Black",
+    "sku": "MU-ALL-AMERICAN-TE-44",
+    "category": "MU League",
+    "price": 47.95,
+    "stock_qty": 45,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "description": "Vintage black heavy-cotton tee featuring collegiate brandmark print.",
+    "image_url": "/assets/merch/brandmark-t-shirt-black.webp",
+    "is_featured": false,
+    "is_active": true
+  },
+  {
+    "name": "Murdoch University Cardinal EZA Relaxed Cap",
+    "sku": "MU-CARDINAL-EZA-CAP-45",
+    "category": "Accessories",
+    "price": 37.95,
+    "stock_qty": 65,
+    "sizes": [
+      "One Size (Adjustable)"
+    ],
+    "description": "Collegiate cardinal red relaxed fit dad cap with direct embroidery and adjustable strap.",
+    "image_url": "/assets/merch/eza-cap-cardinal.webp",
+    "is_featured": true,
+    "is_active": true
+  },
+  {
+    "name": "Murdoch Ladies Health & Physical Education Polo - Black/Red",
+    "sku": "MU-LADIES-HEALTH-P-60",
+    "category": "Uniforms & Lab",
+    "price": 39.95,
+    "stock_qty": 50,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "description": "Health & PE department ladies performance athletic polo with red contrast side panels.",
+    "image_url": "/assets/merch/health-physical-education-ladies-polo-black-red.webp",
+    "is_featured": false,
+    "is_active": true
+  }
+]

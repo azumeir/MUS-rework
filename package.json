@@ -1,0 +1,25 @@
+{
+  "name": "mus-root",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Murdoch Student Engagement Portal (MUSEngage) root workspace",
+  "workspaces": [
+    "Frontend",
+    "Backend"
+  ],
+  "scripts": {
+    "dev": "concurrently -n \"backend,frontend\" -c \"blue,magenta\" \"npm run dev --prefix Backend\" \"npm run dev --prefix Frontend\"",
+    "dev:backend": "npm run dev --prefix Backend",
+    "dev:frontend": "npm run dev --prefix Frontend",
+    "start": "concurrently -n \"backend,frontend\" -c \"blue,magenta\" \"npm run start --prefix Backend\" \"npm run dev --prefix Frontend\"",
+    "build": "npm --prefix Frontend run build",
+    "lint": "npm --prefix Frontend run lint",
+    "test": "npm --prefix Backend test",
+    "clean": "node -e \"require('fs').rmSync('Frontend/.next', { recursive: true, force: true }); console.log('Transient Next.js cache cleaned.');\"",
+    "db:migrate": "node database/migrate.js --seed",
+    "db:backup": "node database/backup.js"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

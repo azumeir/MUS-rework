@@ -1,0 +1,76 @@
+@import "tailwindcss";
+@variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: var(--font-archivo), Arial, sans-serif;
+}
+
+body {
+  background-color: #f6f6f6;
+  color: #171717;
+  font-family: var(--font-sans);
+  min-height: 100vh;
+  margin: 0;
+  overflow-x: hidden;
+}
+
+.dark body {
+  background-color: #0d0d12;
+  color: #f0f0f4;
+}
+
+:root {
+  color-scheme: light;
+}
+
+.dark {
+  color-scheme: dark;
+}
+
+button, a, input, select, textarea {
+  transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #6b6b6b;
+  opacity: 1;
+}
+
+.dark input::placeholder,
+.dark textarea::placeholder {
+  color: #a3a3a3;
+}
+
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.dark .dark-invert-white {
+  filter: brightness(0) invert(1);
+}
+
+.linked-post {
+  animation: linked-post 5s ease-out;
+}
+@keyframes linked-post {
+  0%,
+  80% {
+    border-color: #E12744;
+    box-shadow: 0 0 0 4px rgba(225, 39, 68, 0.4);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .linked-post {
+    border-color: #E12744;
+    box-shadow: 0 0 0 4px rgba(225, 39, 68, 0.4);
+  }
+}

@@ -1,0 +1,70 @@
+# ==============================================================================
+# MUSEngage — Render Blueprint Deployment Specification
+# Automatically provisions Backend (Express) and Frontend (Next.js) from 1 repo.
+# ==============================================================================
+
+services:
+  # ----------------------------------------------------------------------------
+  # 1. Express Backend API Service
+  # ----------------------------------------------------------------------------
+  - type: web
+    name: mus-backend
+    runtime: node
+    plan: free
+    rootDir: Backend
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: DATABASE_URL
+        sync: false
+      - key: PGSSLMODE
+        value: no-verify
+      - key: JWT_SECRET
+        generateValue: true
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: 587
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: SMTP_FROM
+        sync: false
+
+  # ----------------------------------------------------------------------------
+  # 2. Next.js Frontend Web Service
+  # ----------------------------------------------------------------------------
+  - type: web
+    name: mus-frontend
+    runtime: node
+    plan: free
+    rootDir: Frontend
+    buildCommand: npm install && npm run build
+    startCommand: npm run start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NEXT_PUBLIC_API_URL
+        value: /api
+      - key: BACKEND_INTERNAL_URL
+        fromService:
+          type: web
+          name: mus-backend
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: NEXT_PUBLIC_SUPABASE_URL
+        sync: false
+      - key: NEXT_PUBLIC_SUPABASE_ANON_KEY
+        sync: false
