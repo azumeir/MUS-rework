@@ -2,8 +2,7 @@ const { getPool } = require('../db');
 const { insertDemoContent } = require('../db/demoContent');
 const merchandiseCatalog = require('../db/murdochMerchandiseCatalog.json');
 const { seedMerchandiseData, seedTimetable, seedUsersData } = require('../db/seeds');
-
-const SINGAPORE_OFFSET_MS = 8 * 60 * 60 * 1000;
+const { campusDay } = require('../utils/campusTime');
 
 const DEMO_EMAILS = ['admin@murdoch.edu.au', 'staff@murdoch.edu.au', 'student@murdoch.edu.au', 'guest@murdoch.edu.au'];
 
@@ -45,8 +44,6 @@ const CLEARED_TABLES = [
 const KEPT_TABLES = ['audit_logs', 'sandbox_resets', 'users', 'merch_products'];
 
 const isSandboxResetEnabled = () => process.env.ENABLE_SANDBOX_RESET === 'true';
-
-const singaporeDay = () => new Date(Date.now() + SINGAPORE_OFFSET_MS).toISOString().slice(0, 10);
 
 const runReset = async (day, { onlyIfDue }) => {
   const client = await getPool().connect();
@@ -94,13 +91,13 @@ const runReset = async (day, { onlyIfDue }) => {
   }
 };
 
-const resetSandboxToBaseline = () => runReset(singaporeDay(), { onlyIfDue: false });
+const resetSandboxToBaseline = () => runReset(campusDay(), { onlyIfDue: false });
 
 let checkedDay = null;
 let pendingCheck = null;
 
 const dailySandboxReset = async (_req, _res, next) => {
-  const today = singaporeDay();
+  const today = campusDay();
   if (!isSandboxResetEnabled() || checkedDay === today) return next();
 
   pendingCheck ??= runReset(today, { onlyIfDue: true })

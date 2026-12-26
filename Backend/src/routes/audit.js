@@ -3,15 +3,9 @@ const fs = require('fs/promises');
 
 const { auditLogFile } = require('../middleware/auditMiddleware');
 const { requireAdmin } = require('../utils/auth');
+const { campusDay } = require('../utils/campusTime');
 
 const router = express.Router();
-
-const pad = (n) => String(n).padStart(2, '0');
-const dayPrefix = (daysAgo) => {
-  const date = new Date();
-  date.setDate(date.getDate() - daysAgo);
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-};
 
 const readLogLines = async () => {
   try {
@@ -39,10 +33,10 @@ router.use(requireAdmin);
 router.get(
   '/',
   sendLog((lines, req) =>
-    req.query.filter === 'today' ? lines.filter((line) => line.startsWith(dayPrefix(0))) : lines
+    req.query.filter === 'today' ? lines.filter((line) => line.startsWith(campusDay(0))) : lines
   )
 );
 
-router.get('/previous-day', sendLog((lines) => lines.filter((line) => line.startsWith(dayPrefix(1)))));
+router.get('/previous-day', sendLog((lines) => lines.filter((line) => line.startsWith(campusDay(1)))));
 
 module.exports = router;

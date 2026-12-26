@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import RoleGuard from '@/components/RoleGuard';
 import ActivityList from '@/components/ActivityList';
 import { adminApi } from '@/lib/api';
+import { toIsoDate } from '@/lib/classSessions';
 import { parseActivity } from '@/lib/activity';
 import { field, LoadError, muted, Notice, NoticeMessage, page, PageHeader, secondaryButton, Tabs, textButton } from '@/components/ui';
 
@@ -57,7 +58,7 @@ export default function AuditLogsPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `audit-logs-${timeFilter}-${new Date().toISOString().slice(0, 10)}.log`;
+    a.download = `audit-logs-${timeFilter}-${toIsoDate(new Date())}.log`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -68,7 +69,7 @@ export default function AuditLogsPage() {
       const data = await adminApi.getPreviousDayLogs();
       const yesterday = new Date();
       yesterday.setDate(yesterday.getDate() - 1);
-      const dateStr = yesterday.toISOString().slice(0, 10);
+      const dateStr = toIsoDate(yesterday);
 
       const blob = new Blob([data], { type: 'text/plain' });
       const url = URL.createObjectURL(blob);

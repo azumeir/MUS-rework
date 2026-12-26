@@ -139,7 +139,7 @@ router.post('/reset-sandbox', requireAdmin, async (_req, res) => {
 
   try {
     const result = await resetSandboxToBaseline();
-    return res.json({ success: true, message: 'Portal sandbox restored to its baseline.', result });
+    return res.json({ success: true, message: 'The demo data was reset.', result });
   } catch {
     return res.status(500).json({ success: false, message: 'Sandbox reset failed.' });
   }
