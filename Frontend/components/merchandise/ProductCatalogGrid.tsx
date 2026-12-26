@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { field, LoadError, muted, secondaryButton } from '@/components/ui';
+import { useCart } from '@/context/CartContext';
 import { MerchProduct } from '@/lib/types';
 
 interface ProductCatalogGridProps {
@@ -35,6 +36,7 @@ export default function ProductCatalogGrid({
   hasError,
   onRetry,
 }: ProductCatalogGridProps) {
+  const { leftToAdd } = useCart();
   return (
     <>
       <div className="flex flex-wrap gap-3">
@@ -105,11 +107,11 @@ export default function ProductCatalogGrid({
               <button
                 type="button"
                 onClick={() => onQuickAdd(product)}
-                disabled={!product.stock}
+                disabled={leftToAdd(product) === 0}
                 aria-label={product.stock ? `Add ${product.name} to cart` : `${product.name} is sold out`}
                 className={secondaryButton}
               >
-                {!product.stock ? 'Sold out' : product.sizes && product.sizes.length > 1 ? 'Choose size' : 'Add to cart'}
+                {!product.stock ? 'Sold out' : leftToAdd(product) === 0 ? 'All in your cart' : product.sizes && product.sizes.length > 1 ? 'Choose size' : 'Add to cart'}
               </button>
             </div>
           </li>

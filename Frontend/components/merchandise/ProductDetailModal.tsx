@@ -2,6 +2,7 @@
 
 import React, { useEffect } from 'react';
 import { Minus, Plus, X } from '@/components/icons';
+import { useCart } from '@/context/CartContext';
 import { MerchProduct } from '@/lib/types';
 import { muted, primaryButton } from '@/components/ui';
 
@@ -24,6 +25,7 @@ export default function ProductDetailModal({
   onQuantityChange,
   onAddToCart,
 }: ProductDetailModalProps) {
+  const { leftToAdd } = useCart();
   useEffect(() => {
     if (!product) return;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -36,6 +38,7 @@ export default function ProductDetailModal({
   if (!product) return null;
 
   const stock = product.stock ?? 0;
+  const left = leftToAdd(product);
 
   return (
     <div
@@ -110,15 +113,15 @@ export default function ProductDetailModal({
               <button
                 type="button"
                 aria-label="Increase quantity"
-                disabled={quantity >= stock}
-                onClick={() => onQuantityChange(Math.min(stock, quantity + 1))}
+                disabled={quantity >= left}
+                onClick={() => onQuantityChange(Math.min(left, quantity + 1))}
                 className="p-2.5 disabled:opacity-40 cursor-pointer"
               >
                 <Plus size={14} />
               </button>
             </div>
-            <button type="button" onClick={onAddToCart} disabled={stock === 0} className={primaryButton}>
-              {stock === 0 ? 'Sold out' : `Add to cart, $${(Number(product.price) * quantity).toFixed(2)}`}
+            <button type="button" onClick={onAddToCart} disabled={quantity > left} className={primaryButton}>
+              {stock === 0 ? 'Sold out' : left === 0 ? 'All in your cart' : quantity > left ? `Only ${left} left to add` : `Add to cart, $${(Number(product.price) * quantity).toFixed(2)}`}
             </button>
           </div>
         </div>

@@ -167,6 +167,9 @@ const readPollPayload = (body = {}) => {
   if (!title) {
     return { error: 'Poll title is required.' };
   }
+  if (title.length > 200 || description.length > 1000) {
+    return { error: 'Keep the question under 200 characters and the details under 1000.' };
+  }
 
   if (optionsError) {
     return { error: optionsError };

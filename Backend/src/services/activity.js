@@ -38,12 +38,17 @@ class RequestError extends Error {
   }
 }
 
+const isInvalidValue = (error) => /^22/.test(error?.code || '');
+
 const sendError = (res, error, fallbackMessage) => {
   if (error instanceof RequestError) {
     return res.status(error.status).json({ message: error.message });
+  }
+  if (isInvalidValue(error)) {
+    return res.status(400).json({ message: 'One of the details is not valid. Check it and try again.' });
   }
   console.error(fallbackMessage, error);
   return res.status(500).json({ message: fallbackMessage });
 };
 
-module.exports = { adjustPoints, recordActivity, withTransaction, RequestError, sendError };
+module.exports = { adjustPoints, recordActivity, withTransaction, RequestError, isInvalidValue, sendError };

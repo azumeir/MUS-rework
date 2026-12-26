@@ -10,6 +10,7 @@ const {
   updateOrder,
   adjustStock
 } = require('../services/merchandiseService');
+const { isInvalidValue } = require('../services/activity');
 const { optionalAuth, requireAuth, requireStaff } = require('../utils/auth');
 
 const router = express.Router();
@@ -81,6 +82,10 @@ const handleServiceError = (res, error) => {
       return res.status(409).json({ message: 'SKU must be unique.' });
     }
     return res.status(409).json({ message: 'A record with those details already exists.' });
+  }
+
+  if (isInvalidValue(error)) {
+    return res.status(400).json({ message: 'One of the details is not valid. Check the price and the stock.' });
   }
 
   console.error('Merchandise service error:', error);

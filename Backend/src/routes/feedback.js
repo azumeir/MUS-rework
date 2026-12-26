@@ -165,6 +165,8 @@ const parseMultipartForm = (req) =>
     req.once('error', onError);
   });
 
+const MAX_MESSAGE_LENGTH = 5000;
+
 const normaliseMimeType = (value) => String(value || '').toLowerCase();
 
 const buildAttachmentPayload = (file) => {
@@ -221,6 +223,10 @@ router.post('/', requireAuth, async (req, res, next) => {
 
     if (!category || !message) {
       return res.status(400).json({ error: 'Category and feedback message are required.' });
+    }
+
+    if (message.length > MAX_MESSAGE_LENGTH) {
+      return res.status(400).json({ error: `Keep your comments under ${MAX_MESSAGE_LENGTH} characters.` });
     }
 
     if (requiresFacilityLocation(category) && !facilityLocation) {

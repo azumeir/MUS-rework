@@ -80,7 +80,7 @@ router.post('/', requireAuth, async (req, res) => {
   const { title, description, category, tags, image_url: imageUrl } = req.body || {};
   const cleanTitle = typeof title === 'string' ? title.trim() : '';
   const cleanDescription = typeof description === 'string' ? description.trim() : '';
-  const cleanCategory = typeof category === 'string' && category.trim() ? category.trim() : 'General';
+  const cleanCategory = typeof category === 'string' && category.trim() ? category.trim().slice(0, 60) : 'General';
 
   try {
     if (!cleanTitle || !cleanDescription) throw new RequestError(400, 'Title and description are required.');

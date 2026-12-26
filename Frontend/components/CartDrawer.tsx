@@ -27,6 +27,7 @@ function OpenCart() {
     subtotal,
     totalCount,
     setIsCartOpen,
+    leftToAdd,
   } = useCart();
   const { user, isAuthenticated } = useAuth();
 
@@ -128,8 +129,10 @@ function OpenCart() {
                           <button
                             type="button"
                             aria-label={`Add one ${item.product.name}`}
+                            disabled={leftToAdd(item.product) === 0}
+                            title={leftToAdd(item.product) === 0 ? 'No more in stock' : undefined}
                             onClick={() => updateQuantity(item.product.id, item.quantity + 1, item.selectedSize)}
-                            className="p-2 cursor-pointer"
+                            className="p-2 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
                           >
                             <Plus size={12} />
                           </button>

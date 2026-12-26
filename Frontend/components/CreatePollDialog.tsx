@@ -47,8 +47,8 @@ export default function CreatePollDialog({ onClose, onCreated }: CreatePollDialo
     <Dialog title="New poll" onClose={onClose}>
       <form onSubmit={handleSubmit} className="space-y-5">
         <Notice notice={error ? { type: 'error', text: error } : null} />
-        <FormField id="poll-question" label="Question" required value={title} onChange={(e) => setTitle(e.target.value)} />
-        <FormField id="poll-details" label="Details, optional" value={description} onChange={(e) => setDescription(e.target.value)} />
+        <FormField id="poll-question" label="Question" required maxLength={200} value={title} onChange={(e) => setTitle(e.target.value)} />
+        <FormField id="poll-details" label="Details, optional" maxLength={1000} value={description} onChange={(e) => setDescription(e.target.value)} />
         <fieldset className="space-y-3">
           <legend className="mb-1.5 text-base font-semibold">Answers</legend>
           {options.map((option, index) => (

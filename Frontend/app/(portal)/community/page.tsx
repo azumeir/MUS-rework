@@ -17,6 +17,7 @@ import {
 } from '@/components/ui';
 import RoleGuard from '@/components/RoleGuard';
 import { useAuth } from '@/context/AuthContext';
+import { copyText } from '@/lib/clipboard';
 import { dashboardApi } from '@/lib/api';
 import { CommunityPost } from '@/lib/types';
 import { formatPostDate } from '@/lib/dateUtils';
@@ -57,18 +58,20 @@ export default function CommunityHighlightsPage() {
   // Image lightbox preview state
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [highlightedPostId, setHighlightedPostId] = useState<number | null>(null);
+  const latestRequestRef = useRef(0);
   const shownLinkRef = useRef('');
 
   const loadPosts = useCallback(async () => {
+    const request = ++latestRequestRef.current;
     setLoading(true);
     setLoadFailed(false);
     try {
       const res = await dashboardApi.getPosts({ sort: sortBy, category: selectedCategory });
-      setPosts(res.posts);
+      if (request === latestRequestRef.current) setPosts(res.posts);
     } catch {
-      setLoadFailed(true);
+      if (request === latestRequestRef.current) setLoadFailed(true);
     } finally {
-      setLoading(false);
+      if (request === latestRequestRef.current) setLoading(false);
     }
   }, [sortBy, selectedCategory]);
 
@@ -109,12 +112,10 @@ export default function CommunityHighlightsPage() {
     setNotice({ type: 'success', text });
   });
 
-  const handleShare = (post: CommunityPost) => {
-    if (typeof window !== 'undefined') {
-      const shareUrl = `${window.location.origin}/community#post-${post.id}`;
-      navigator.clipboard.writeText(`${post.title} - ${shareUrl}`);
-      setCopiedId(post.id);
-    }
+  const handleShare = async (post: CommunityPost) => {
+    const shareUrl = `${window.location.origin}/community#post-${post.id}`;
+    if (await copyText(`${post.title} - ${shareUrl}`)) setCopiedId(post.id);
+    else setNotice({ type: 'error', text: `Your browser blocked copying. The link is ${shareUrl}` });
   };
 
   const handleDeleteClick = (post: CommunityPost) => {
@@ -231,10 +232,11 @@ export default function CommunityHighlightsPage() {
                 >
                   <button
                     type="button"
-                    onClick={() => handleUpvote(post.id)}
+                    onClick={(e) => e.detail < 2 && handleUpvote(post.id)}
+                    disabled={Boolean(post.moderation_status && post.moderation_status !== 'publish')}
                     aria-pressed={Boolean(post.has_upvoted)}
                     aria-label={`Upvote ${post.title}, ${upvotes} so far`}
-                    className={`shrink-0 self-start w-12 py-2 rounded-md border text-sm font-semibold flex flex-col items-center cursor-pointer ${
+                    className={`shrink-0 self-start w-12 py-2 rounded-md border text-sm font-semibold flex flex-col items-center cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
                       post.has_upvoted
                         ? 'border-[#E12744] text-[#C01F39] dark:text-rose-300'
                         : 'border-neutral-300 dark:border-neutral-600 hover:border-neutral-900 dark:hover:border-white'

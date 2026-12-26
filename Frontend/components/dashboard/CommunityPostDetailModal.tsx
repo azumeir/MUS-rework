@@ -41,7 +41,7 @@ export default function CommunityPostDetailModal({
         <p className="text-base whitespace-pre-wrap break-words">{post.description}</p>
         {post.tags && post.tags.length > 0 && <p className={`text-sm ${muted}`}>Tagged {post.tags.join(', ')}</p>}
         <div className="flex flex-wrap items-center gap-4">
-          <button type="button" aria-pressed={Boolean(post.has_upvoted)} onClick={() => onUpvote?.(post.id)} className={secondaryButton}>
+          <button type="button" aria-pressed={Boolean(post.has_upvoted)} onClick={(e) => e.detail < 2 && onUpvote?.(post.id)} className={secondaryButton}>
             {post.has_upvoted ? 'Upvoted' : 'Upvote'} ({post.upvotes ?? post.likes_count ?? 0})
           </button>
           <Link href={`/community#post-${post.id}`} onClick={onClose} className={textButton}>

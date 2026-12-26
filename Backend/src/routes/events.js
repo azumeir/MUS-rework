@@ -3,7 +3,7 @@ const multer = require('multer');
 
 const { getPool } = require('../db');
 const { optionalAuth, requireAuth, requireStaff } = require('../utils/auth');
-const { CAMPUS_TODAY_SQL, isCalendarDate } = require('../utils/campusTime');
+const { CAMPUS_TODAY_SQL, campusDay, isCalendarDate } = require('../utils/campusTime');
 const { withTransaction, RequestError, sendError } = require('../services/activity');
 const { embedContent } = require('../services/aiHub');
 const { refreshAllUserCaches } = require('../services/cacheRefresher');
@@ -78,6 +78,7 @@ router.post('/', requireStaff, upload.single('poster'), async (req, res) => {
   try {
     const event = readPayload(req.body);
     const isUpdate = event.id !== undefined && event.id !== null;
+    if (!isUpdate && event.date < campusDay()) throw new RequestError(400, 'The event date has already passed.');
     const values = [
       event.type, event.title, event.date, event.startTime, event.venue, event.description, event.capacity,
       req.file?.buffer ?? null

@@ -48,6 +48,7 @@ export default function StudentDashboardPage() {
   const [calendarEntries, setCalendarEntries] = useState<CalendarEntry[]>([]);
   const [selectedCalendarDate, setSelectedCalendarDate] = useState<string | null>(null);
 
+  const [votingPollId, setVotingPollId] = useState<number | null>(null);
   const [votedPolls, setVotedPolls] = useState<Record<number, number>>({});
 
   const loadDashboardData = useCallback(async () => {
@@ -127,6 +128,7 @@ export default function StudentDashboardPage() {
   };
 
   const handleVotePoll = async (pollId: number, optionId: number) => {
+    setVotingPollId(pollId);
     const isRetracting = Number(votedPolls[pollId]) === Number(optionId);
     try {
       const res = isRetracting ? await pollsApi.retractVote(pollId) : await pollsApi.vote(pollId, optionId);
@@ -140,6 +142,8 @@ export default function StudentDashboardPage() {
       applyPollUpdate(pollId, res.poll, votedOptionId);
     } catch (error) {
       setNotice({ type: 'error', text: `Your vote was not saved. ${errorText(error)}` });
+    } finally {
+      setVotingPollId(null);
     }
   };
 
@@ -232,7 +236,7 @@ export default function StudentDashboardPage() {
                 onDeleteEvent={handleDeleteCalendarEvent}
               />
               <OpenCompetition />
-              <ActivePollsWidget polls={polls} votedPolls={votedPolls} onVote={handleVotePoll} />
+              <ActivePollsWidget polls={polls} votedPolls={votedPolls} busyPollId={votingPollId} onVote={handleVotePoll} />
             </div>
           </div>
         )}

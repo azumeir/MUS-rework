@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import RoleGuard from '@/components/RoleGuard';
+import { useFormSubmit } from '@/hooks/useFormSubmit';
 import { useAuth } from '@/context/AuthContext';
 import { merchApi } from '@/lib/api';
 import { MerchProduct, MerchOrder } from '@/lib/types';
@@ -65,6 +66,7 @@ export default function StaffMerchandisePage() {
   const [ordersError, setOrdersError] = useState(false);
   const [busyId, setBusyId] = useState<number | null>(null);
 
+  const form = useFormSubmit();
   const [newProduct, setNewProduct] = useState(EMPTY_PRODUCT);
 
   const loadProducts = useCallback(async () => {
@@ -97,8 +99,7 @@ export default function StaffMerchandisePage() {
   const reportError = (prefix: string, error: unknown) =>
     setNotification({ type: 'error', text: `${prefix} ${error instanceof Error ? error.message : 'Please try again.'}` });
 
-  const handleCreateProduct = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleCreateProduct = (e: React.FormEvent) => form.submit(e, async () => {
     const cleanName = newProduct.name.trim();
     const cleanSku = 'MU-' + cleanName.replace(/[^A-Za-z0-9]/g, '-').toUpperCase().slice(0, 10) + '-' + Math.floor(100 + Math.random() * 900);
     const priceNum = Number(newProduct.price) || 0;
@@ -115,16 +116,12 @@ export default function StaffMerchandisePage() {
       description: newProduct.description,
     };
 
-    try {
-      await merchApi.addProduct(payload);
-      setNotification({ type: 'success', text: `"${cleanName}" is now in the shop.` });
-      setShowAddModal(false);
-      setNewProduct(EMPTY_PRODUCT);
-      await loadProducts();
-    } catch (error) {
-      reportError('The product was not saved.', error);
-    }
-  };
+    await merchApi.addProduct(payload);
+    setNotification({ type: 'success', text: `"${cleanName}" is now in the shop.` });
+    setShowAddModal(false);
+    setNewProduct(EMPTY_PRODUCT);
+    await loadProducts();
+  });
 
   const handleQuickStockUpdate = async (product: MerchProduct, delta: number) => {
     setBusyId(product.id);
@@ -163,7 +160,7 @@ export default function StaffMerchandisePage() {
     <RoleGuard allowedRoles={['Staff', 'Admin', 'Master Admin']}>
       <div className={page}>
         <PageHeader title="Stock and orders">
-          <button type="button" onClick={() => setShowAddModal(true)} className={primaryButton}>
+          <button type="button" onClick={() => { form.clearError(); setShowAddModal(true); }} className={primaryButton}>
             Add a product
           </button>
         </PageHeader>
@@ -287,6 +284,7 @@ export default function StaffMerchandisePage() {
                       <p className="mt-1">
                         {STATUS_LABELS[order.status] || order.status}. Collect from {order.pickup_option || 'a place not given'}.
                       </p>
+                      {order.notes && <p className="mt-1 break-words">Note: {order.notes}</p>}
                     </div>
                     <div>
                       {order.items?.map((item) => (
@@ -324,7 +322,8 @@ export default function StaffMerchandisePage() {
         {showAddModal && (
           <Dialog title="Add a product" onClose={() => setShowAddModal(false)}>
             <form onSubmit={handleCreateProduct} className="space-y-5">
-              <FormField id="product-name" label="Name" required value={newProduct.name} onChange={(e) => setNewProduct({ ...newProduct, name: e.target.value })} />
+              <Notice notice={form.error ? { type: 'error', text: form.error } : null} />
+              <FormField id="product-name" label="Name" required maxLength={160} value={newProduct.name} onChange={(e) => setNewProduct({ ...newProduct, name: e.target.value })} />
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-4">
                 <SelectField id="product-category" label="Category" value={newProduct.category} onChange={(e) => setNewProduct({ ...newProduct, category: e.target.value })}>
                   {['Apparel', 'Accessories', 'Stationery', 'MU League', 'Uniforms & Lab'].map((name) => (
@@ -343,8 +342,8 @@ export default function StaffMerchandisePage() {
                 <button type="button" onClick={() => setShowAddModal(false)} className={secondaryButton}>
                   Cancel
                 </button>
-                <button type="submit" className={primaryButton}>
-                  Add product
+                <button type="submit" disabled={form.saving} className={primaryButton}>
+                  {form.saving ? 'Adding...' : 'Add product'}
                 </button>
               </div>
             </form>

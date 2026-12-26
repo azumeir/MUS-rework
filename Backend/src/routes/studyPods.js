@@ -148,11 +148,19 @@ router.post('/reserve', requireAuth, async (req, res) => {
   try {
     const reservation = await withTransaction(getPool(), async (client) => {
       await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`pod:${podId}:${date}:${timeSlot}`]);
+      await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`pod-user:${req.user.id}:${date}:${timeSlot}`]);
       const conflict = await client.query(
         'SELECT 1 FROM study_pod_reservations WHERE pod_id = $1 AND reservation_date = $2 AND time_slot = $3',
         [podId, date, timeSlot]
       );
       if (conflict.rowCount > 0) throw new RequestError(409, 'This pod slot is already booked for that date.');
+      const ownBooking = await client.query(
+        'SELECT pod_name FROM study_pod_reservations WHERE user_id = $1 AND reservation_date = $2 AND time_slot = $3',
+        [req.user.id, date, timeSlot]
+      );
+      if (ownBooking.rowCount > 0) {
+        throw new RequestError(409, `You already have ${ownBooking.rows[0].pod_name} at that time. Cancel it first to change pods.`);
+      }
 
       const { rows } = await client.query(
         `INSERT INTO study_pod_reservations (

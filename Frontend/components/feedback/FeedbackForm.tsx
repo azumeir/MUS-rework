@@ -113,6 +113,7 @@ export default function FeedbackForm({
         <textarea
           id="feedback-comments"
           rows={6}
+          maxLength={5000}
           required
           value={comments}
           onChange={(e) => onCommentsChange(e.target.value)}
@@ -143,7 +144,10 @@ export default function FeedbackForm({
           type="file"
           aria-label="Attach a photo or PDF"
           accept="image/png,image/jpeg,image/webp,application/pdf"
-          onChange={onFileChange}
+          onChange={(e) => {
+            onFileChange(e);
+            e.target.value = '';
+          }}
           className="hidden"
         />
       </div>

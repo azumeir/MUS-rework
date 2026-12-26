@@ -1,6 +1,7 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef, ReactNode } from 'react';
+import { useAuth } from '@/context/AuthContext';
 import { CartItem, MerchProduct } from '@/lib/types';
 
 interface CartContextType {
@@ -11,6 +12,7 @@ interface CartContextType {
   clearCart: () => void;
   totalCount: number;
   subtotal: number;
+  leftToAdd: (product: MerchProduct) => number;
   isCartOpen: boolean;
   setIsCartOpen: (open: boolean) => void;
 }
@@ -18,6 +20,8 @@ interface CartContextType {
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export function CartProvider({ children }: { children: ReactNode }) {
+  const { user, sessionExpired } = useAuth();
+  const signedInRef = useRef(false);
   const [items, setItems] = useState<CartItem[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -46,6 +50,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
       console.warn('Failed to save cart:', e);
     }
   }, [items, isLoaded]);
+
+  useEffect(() => {
+    if (signedInRef.current && !user && !sessionExpired) setItems([]);
+    signedInRef.current = Boolean(user);
+  }, [user, sessionExpired]);
+
+  const leftToAdd = (product: MerchProduct) =>
+    Math.max(0, (product.stock ?? 0) - items.filter((i) => i.product.id === product.id).reduce((sum, i) => sum + i.quantity, 0));
 
   const addItem = (product: MerchProduct, quantity = 1, selectedSize?: string) => {
     setItems((prev) => {
@@ -106,6 +118,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         clearCart,
         totalCount,
         subtotal,
+        leftToAdd,
         isCartOpen,
         setIsCartOpen,
       }}

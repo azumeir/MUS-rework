@@ -21,6 +21,7 @@ const DAYS_SHOWN = 7;
 const isClass = (entry: CalendarEntry) => entry.type === 'class';
 const unitCode = (entry: CalendarEntry) => entry.title.split(':')[0];
 const className = (entry: CalendarEntry) => entry.title.slice(unitCode(entry).length + 1).trim();
+const classLink = (entry: CalendarEntry) => `/timetable?class=${unitCode(entry)}&date=${entry.date}`;
 const startsAt = (entry: CalendarEntry) => new Date(`${entry.date}T${entry.time || '00:00'}`);
 const endsAt = (entry: CalendarEntry) => new Date(`${entry.date}T${entry.end_time || entry.time || '23:59'}`);
 
@@ -89,7 +90,7 @@ export default function WeekOverview({
             )}
             {status === 'ready' && (
               <Link
-                href={nextClass ? `/timetable?class=${unitCode(nextClass)}` : '/timetable'}
+                href={nextClass ? classLink(nextClass) : '/timetable'}
                 className="mt-5 inline-block px-5 py-2.5 rounded-md bg-white text-[#8B2140] text-base font-semibold hover:bg-neutral-100"
               >
                 {!nextClass ? 'Choose my units' : nextClass.date === days[0] ? 'Check in' : 'View class'}
@@ -151,7 +152,7 @@ export default function WeekOverview({
                         <li key={`${entry.title}-${itemIndex}`}>
                           {isClass(entry) ? (
                             <Link
-                              href={`/timetable?class=${unitCode(entry)}`}
+                              href={classLink(entry)}
                               title={className(entry)}
                               className="block p-2 rounded-sm bg-[#8B2140]/10 text-[#6D1A32] hover:bg-[#8B2140]/20 dark:bg-[#8B2140]/50 dark:text-rose-100"
                             >

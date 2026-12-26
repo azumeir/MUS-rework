@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import RoleGuard from '@/components/RoleGuard';
+import { useAuth } from '@/context/AuthContext';
 import { dashboardApi, adminApi } from '@/lib/api';
 import { formatPostDate } from '@/lib/dateUtils';
 import { CommunityPost } from '@/lib/types';
@@ -29,6 +30,8 @@ const POST_ACTIONS: { status: PostStatus; label: string }[] = [
 ];
 
 export default function ModerationPage() {
+  const { role } = useAuth();
+  const canDelete = /admin/i.test(role || '');
   const [posts, setPosts] = useState<CommunityPost[]>([]);
   const [filter, setFilter] = useState<(typeof TABS)[number]['id']>('flagged');
   const [actionNotice, setActionNotice] = useState<NoticeMessage | null>(null);
@@ -114,9 +117,11 @@ export default function ModerationPage() {
                         {label}
                       </button>
                     ))}
-                    <button type="button" onClick={() => handleAction(post, 'delete')} className={textButton}>
-                      Delete
-                    </button>
+                    {canDelete && (
+                      <button type="button" onClick={() => handleAction(post, 'delete')} className={textButton}>
+                        Delete
+                      </button>
+                    )}
                   </div>
                 </li>
               );

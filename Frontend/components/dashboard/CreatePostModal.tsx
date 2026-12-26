@@ -87,6 +87,7 @@ export default function CreatePostModal({
         <FormField
           id="post-title"
           label="Title"
+          maxLength={160}
           required
           value={title}
           onChange={(e) => onTitleChange(e.target.value)}
@@ -102,7 +103,7 @@ export default function CreatePostModal({
           </SelectField>
           <FormField id="post-tags" label="Tags, optional" value={tags} onChange={(e) => onTagsChange(e.target.value)} hint="Separate with commas" />
         </div>
-        <TextAreaField id="post-text" label="Post" rows={5} required value={description} onChange={(e) => onDescriptionChange(e.target.value)} />
+        <TextAreaField id="post-text" label="Post" maxLength={5000} rows={5} required value={description} onChange={(e) => onDescriptionChange(e.target.value)} />
 
         <div>
           <p className="mb-1.5 text-base font-semibold">Picture, optional</p>

@@ -1,13 +1,13 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Dialog from '@/components/Dialog';
 import { divided, LoadError, muted, Notice, primaryButton, secondaryButton, SelectField, textButton } from '@/components/ui';
+import { COPY_FAILED, copyText } from '@/lib/clipboard';
 import { studyPodsApi } from '@/lib/api';
 import { StudyPod, StudyPodReservation, StudyPodSlot } from '@/lib/types';
 import { toIsoDate } from '@/lib/classSessions';
 import { formatDay } from '@/lib/dateUtils';
-import { useAuth } from '@/context/AuthContext';
 
 interface StudyPodBookingModalProps {
   isOpen: boolean;
@@ -34,8 +34,6 @@ export default function StudyPodBookingModal({
   onBookingComplete,
   onBookingCancelled,
 }: StudyPodBookingModalProps) {
-  const { user } = useAuth();
-
   const [buildingFilter, setBuildingFilter] = useState<'All' | 'Boola Katitjin' | 'Library'>('All');
   const [selectedDate, setSelectedDate] = useState(() => toIsoDate(new Date()));
   const [selectedSlot, setSelectedSlot] = useState('');
@@ -56,9 +54,12 @@ export default function StudyPodBookingModal({
   const [errorMessage, setErrorMessage] = useState('');
   const [copiedRef, setCopiedRef] = useState('');
 
+  const latestRequestRef = useRef(0);
   const loadPodData = useCallback(async () => {
+    const request = ++latestRequestRef.current;
     try {
       const res = await studyPodsApi.getPods({ date: selectedDate });
+      if (request !== latestRequestRef.current) return;
       setPods(res.pods);
       setTimeSlots(res.timeSlots);
       setClosedSlots(res.closedSlots);
@@ -71,7 +72,7 @@ export default function StudyPodBookingModal({
       );
       setLoadStatus('ready');
     } catch {
-      setLoadStatus('error');
+      if (request === latestRequestRef.current) setLoadStatus('error');
     }
   }, [selectedDate]);
 
@@ -100,12 +101,15 @@ export default function StudyPodBookingModal({
 
   const handleCancelReservation = async (id: number) => {
     setErrorMessage('');
+    setSubmitting(true);
     try {
       await studyPodsApi.cancelReservation(id);
       await loadPodData();
       onBookingCancelled?.(id);
     } catch (error) {
       setErrorMessage(`The booking was not cancelled. ${error instanceof Error ? error.message : 'Please try again.'}`);
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -140,12 +144,8 @@ export default function StudyPodBookingModal({
     }
   };
 
-  const handleCopyRef = () => {
-    if (confirmedBooking?.bookingRef) {
-      navigator.clipboard.writeText(confirmedBooking.bookingRef);
-      setCopiedRef(confirmedBooking.bookingRef);
-    }
-  };
+  const handleCopyRef = async (bookingRef: string) =>
+    setCopiedRef((await copyText(bookingRef)) ? bookingRef : COPY_FAILED);
 
   const mine = reservationFor(selectedPodId, selectedSlot);
 
@@ -170,9 +170,10 @@ export default function StudyPodBookingModal({
             <span>
               Booking code <strong>{confirmedBooking.bookingRef}</strong>
             </span>
-            <button type="button" onClick={handleCopyRef} className={textButton}>
+            <button type="button" onClick={() => handleCopyRef(confirmedBooking.bookingRef)} className={textButton}>
               {copiedRef === confirmedBooking.bookingRef ? 'Copied' : 'Copy'}
             </button>
+            {copiedRef === COPY_FAILED && <span role="alert" className="text-sm">{COPY_FAILED}</span>}
           </p>
           <div className="flex flex-wrap gap-3">
             <button type="button" onClick={onClose} className={primaryButton}>
@@ -216,7 +217,13 @@ export default function StudyPodBookingModal({
               id="pod-building"
               label="Building"
               value={buildingFilter}
-              onChange={(e) => setBuildingFilter(e.target.value as typeof buildingFilter)}
+              onChange={(e) => {
+                const building = e.target.value as typeof buildingFilter;
+                setBuildingFilter(building);
+                if (building !== 'All' && !selectedPod?.building.includes(building)) {
+                  setSelectedPodId(pods.find((pod) => pod.building.includes(building))?.podId ?? '');
+                }
+              }}
             >
               <option value="All">Any building</option>
               <option value="Boola Katitjin">Boola Katitjin</option>
@@ -263,7 +270,7 @@ export default function StudyPodBookingModal({
 
           <div className="flex flex-wrap justify-end gap-3">
             {mine?.is_mine && (
-              <button type="button" onClick={() => handleCancelReservation(mine.id)} className={secondaryButton}>
+              <button type="button" disabled={submitting} onClick={() => handleCancelReservation(mine.id)} className={secondaryButton}>
                 Cancel my booking
               </button>
             )}

@@ -445,6 +445,9 @@ async function createProduct(payload = {}) {
   if (!trimmedName) {
     throw new MerchandiseError('Product name is required.');
   }
+  if (trimmedName.length > 160 || trimmedSku.length > 60) {
+    throw new MerchandiseError('Keep the name under 160 characters and the SKU under 60.');
+  }
   if (!trimmedSku) {
     throw new MerchandiseError('SKU is required.');
   }

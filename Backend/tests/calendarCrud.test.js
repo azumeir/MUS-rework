@@ -35,19 +35,16 @@ describe('calendar crud routes', () => {
     ];
 
     queryStub = async (text, params = []) => {
-      if (text.includes('COALESCE(MAX(source_id), 0) + 1')) {
-        return { rows: [{ next_source_id: 2 }] };
-      }
       if (text.includes('INSERT INTO user_calendar_items')) {
         const newItem = {
           id: 103,
           user_id: params[0],
           source_type: 'personal',
-          source_id: params[1],
-          title: params[2],
-          date: params[3],
-          time: params[4],
-          category: params[5],
+          source_id: 103,
+          title: params[1],
+          date: params[2],
+          time: params[3],
+          category: params[4],
           created_at: new Date()
         };
         mockItems.push(newItem);

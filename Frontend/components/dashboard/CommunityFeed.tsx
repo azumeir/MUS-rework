@@ -53,7 +53,7 @@ export default function CommunityFeed({ posts, onCreatePostClick, onUpvotePost }
                 <li key={post.id} className="py-5 flex gap-5">
                   <button
                     type="button"
-                    onClick={() => onUpvotePost?.(post.id)}
+                    onClick={(e) => e.detail < 2 && onUpvotePost?.(post.id)}
                     aria-pressed={Boolean(post.has_upvoted)}
                     aria-label={`Upvote ${post.title}, ${upvotes} so far`}
                     className={`shrink-0 self-start w-12 py-2 rounded-md border text-sm font-semibold flex flex-col items-center cursor-pointer ${

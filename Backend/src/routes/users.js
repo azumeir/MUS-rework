@@ -10,6 +10,13 @@ const { resetSandboxToBaseline, isSandboxResetEnabled } = require('../services/s
 const ROLES = new Map(['Student', 'Staff', 'Admin', 'Guest'].map((role) => [role.toLowerCase(), role]));
 const toRole = (value) => ROLES.get(String(value || '').trim().toLowerCase()) || null;
 
+const DETAIL_LIMITS = { firstName: 100, lastName: 100, phone: 30, personalEmail: 254, studentId: 40 };
+const DETAILS_RULE = 'Names can have up to 100 characters and phone numbers up to 30.';
+const hasInvalidDetails = (body = {}) =>
+  Object.entries(DETAIL_LIMITS).some(
+    ([key, limit]) => body[key] !== undefined && (typeof body[key] !== 'string' || body[key].length > limit)
+  );
+
 const readTargetId = (req, res, next) => {
   const id = Number(req.params.id);
   if (!Number.isInteger(id) || id <= 0) {
@@ -90,6 +97,12 @@ router.post('/', requireAdmin, async (req, res) => {
     }
     if (!isStrongPassword(password)) {
       return res.status(400).json({ success: false, message: PASSWORD_RULE });
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      return res.status(400).json({ success: false, message: 'Enter a full email address, such as name@example.com.' });
+    }
+    if (hasInvalidDetails(req.body)) {
+      return res.status(400).json({ success: false, message: DETAILS_RULE });
     }
     const assignedRole = toRole(role);
     if (!assignedRole) {
@@ -268,6 +281,13 @@ router.patch('/:id', requireAuth, async (req, res) => {
     const { firstName, lastName, phone, personalEmail, studentId } = req.body || {};
     if (studentId !== undefined && !req.user.isAdmin) {
       return res.status(403).json({ success: false, message: 'Only an administrator can change a student ID.' });
+    }
+
+    if (hasInvalidDetails(req.body)) {
+      return res.status(400).json({ success: false, message: DETAILS_RULE });
+    }
+    if (firstName !== undefined && !firstName.trim()) {
+      return res.status(400).json({ success: false, message: 'First name is required.' });
     }
 
     const updates = [];

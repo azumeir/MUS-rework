@@ -1,8 +1,17 @@
 const express = require('express');
 const { getPool } = require('../db');
 const { readUserIdFromRequest } = require('../utils/auth');
+const { isCalendarDate } = require('../utils/campusTime');
 
 const router = express.Router();
+
+const MAX_TITLE_LENGTH = 160;
+
+const findProblem = ({ title, time }) => {
+  if (title && title.length > MAX_TITLE_LENGTH) return `Keep the title under ${MAX_TITLE_LENGTH} characters.`;
+  if (time && !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return 'The time must be in 24-hour HH:MM format.';
+  return '';
+};
 
 const toDateOnly = (val) => {
   if (!val) return null;
@@ -25,12 +34,16 @@ router.post('/', async (req, res) => {
 
   const { title, date, time, category } = req.body || {};
   const normalizedTitle = typeof title === 'string' ? title.trim() : '';
-  const normalizedDate = toDateOnly(date);
+  const normalizedDate = isCalendarDate(date) ? date : null;
   const normalizedTime = typeof time === 'string' && time.trim() ? time.trim() : null;
   const normalizedCategory = typeof category === 'string' && category.trim() ? category.trim() : 'personal';
 
   if (!normalizedTitle) {
     return res.status(400).json({ message: 'Title is required.' });
+  }
+  const problem = findProblem({ title: normalizedTitle, time: normalizedTime });
+  if (problem) {
+    return res.status(400).json({ message: problem });
   }
   if (!normalizedDate) {
     return res.status(400).json({ message: 'A valid date (YYYY-MM-DD) is required.' });
@@ -38,19 +51,11 @@ router.post('/', async (req, res) => {
 
   const pool = getPool();
   try {
-    const sourceRes = await pool.query(
-      `SELECT COALESCE(MAX(source_id), 0) + 1 AS next_source_id 
-       FROM user_calendar_items 
-       WHERE user_id = $1 AND source_type = 'personal'`,
-      [userId]
-    );
-    const nextSourceId = Number(sourceRes.rows[0]?.next_source_id) || 1;
-
     const insertRes = await pool.query(
       `INSERT INTO user_calendar_items (user_id, source_type, source_id, title, date, time, category)
-       VALUES ($1, 'personal', $2, $3, $4, $5, $6)
+       VALUES ($1, 'personal', nextval(pg_get_serial_sequence('user_calendar_items', 'id')), $2, $3, $4, $5)
        RETURNING id, user_id, title, date, time, category, created_at`,
-      [userId, nextSourceId, normalizedTitle, normalizedDate, normalizedTime, normalizedCategory]
+      [userId, normalizedTitle, normalizedDate, normalizedTime, normalizedCategory]
     );
 
     const row = insertRes.rows[0];
@@ -73,7 +78,7 @@ router.post('/', async (req, res) => {
 // PUT /api/calendar/:id - update personal calendar event
 router.put('/:id', async (req, res) => {
   const id = Number(req.params.id);
-  if (!id || Number.isNaN(id)) {
+  if (!Number.isInteger(id) || id <= 0) {
     return res.status(400).json({ message: 'Invalid calendar event ID.' });
   }
 
@@ -84,10 +89,17 @@ router.put('/:id', async (req, res) => {
 
   const { title, date, time, category } = req.body || {};
   const normalizedTitle = typeof title === 'string' && title.trim() ? title.trim() : null;
-  const normalizedDate = date ? toDateOnly(date) : null;
+  const normalizedDate = isCalendarDate(date) ? date : null;
   const timeProvided = typeof time === 'string' || time === null;
   const normalizedTime = typeof time === 'string' && time.trim() ? time.trim() : null;
   const normalizedCategory = typeof category === 'string' && category.trim() ? category.trim() : null;
+  const problem = findProblem({ title: normalizedTitle, time: normalizedTime });
+  if (problem) {
+    return res.status(400).json({ message: problem });
+  }
+  if (date && !normalizedDate) {
+    return res.status(400).json({ message: 'A valid date (YYYY-MM-DD) is required.' });
+  }
 
   const pool = getPool();
   try {
@@ -143,7 +155,7 @@ router.put('/:id', async (req, res) => {
 // DELETE /api/calendar/:id - delete personal calendar event
 router.delete('/:id', async (req, res) => {
   const id = Number(req.params.id);
-  if (!id || Number.isNaN(id)) {
+  if (!Number.isInteger(id) || id <= 0) {
     return res.status(400).json({ message: 'Invalid calendar event ID.' });
   }
 

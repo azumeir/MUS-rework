@@ -73,7 +73,7 @@ export default function AnalysisPage() {
       <div className={page}>
         <PageHeader
           title="Polls"
-          intro={loading || loadFailed ? undefined : `${stats.votesToday || 0} votes today, ${totalVotes} in total across ${polls.length} polls.`}
+          intro={loading || loadFailed ? undefined : `${stats.votesToday || 0} votes today, ${totalVotes} in total across ${polls.length} ${polls.length === 1 ? 'poll' : 'polls'}.`}
         >
           <button type="button" onClick={loadAnalysisData} disabled={loading} className={secondaryButton}>
             {loading ? 'Refreshing...' : 'Refresh'}

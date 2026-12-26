@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import RoleGuard from '@/components/RoleGuard';
 import ActivityList from '@/components/ActivityList';
 import { adminApi } from '@/lib/api';
+import { copyText } from '@/lib/clipboard';
 import { toIsoDate } from '@/lib/classSessions';
 import { parseActivity } from '@/lib/activity';
 import { field, LoadError, muted, Notice, NoticeMessage, page, PageHeader, secondaryButton, Tabs, textButton } from '@/components/ui';
@@ -48,9 +49,9 @@ export default function AuditLogsPage() {
     fetchAuditLogs();
   }, [fetchAuditLogs]);
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(rawLogs);
-    setCopied(true);
+  const handleCopy = async () => {
+    if (await copyText(rawLogs)) setCopied(true);
+    else setNotification({ type: 'error', text: 'Your browser blocked copying. Use Download instead.' });
   };
 
   const handleDownload = () => {

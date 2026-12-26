@@ -62,6 +62,7 @@ export default function CampusCalendar({
 
   const [deleteConfirmEvent, setDeleteConfirmEvent] = useState<CalendarEntry | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
 
   const year = currentMonthDate.getFullYear();
   const month = currentMonthDate.getMonth();
@@ -145,11 +146,12 @@ export default function CampusCalendar({
   const handleConfirmDelete = async () => {
     if (!deleteConfirmEvent?.id || !onDeleteEvent) return;
     setIsDeleting(true);
+    setDeleteError('');
     try {
       await onDeleteEvent(deleteConfirmEvent.id);
       setDeleteConfirmEvent(null);
     } catch (err: any) {
-      console.error('Delete event error:', err);
+      setDeleteError(`The entry was not deleted. ${err.message || 'Please try again.'}`);
     } finally {
       setIsDeleting(false);
     }
@@ -198,7 +200,7 @@ export default function CampusCalendar({
                 isSelected
                   ? 'bg-[#E12744] text-white font-bold'
                   : `hover:bg-neutral-200 dark:hover:bg-neutral-800 ${
-                      eventCount > 0 ? 'text-neutral-950 font-bold' : 'text-neutral-600 dark:text-neutral-400'
+                      eventCount > 0 ? 'text-neutral-950 dark:text-white font-bold' : 'text-neutral-600 dark:text-neutral-400'
                     } ${isToday ? 'ring-1 ring-inset ring-neutral-500' : ''}`
               }`}
             >
@@ -236,7 +238,7 @@ export default function CampusCalendar({
                         </button>
                       )}
                       {onDeleteEvent && (
-                        <button type="button" onClick={() => setDeleteConfirmEvent(item)} aria-label={`Delete ${item.title}`} className={iconButton}>
+                        <button type="button" onClick={() => { setDeleteError(''); setDeleteConfirmEvent(item); }} aria-label={`Delete ${item.title}`} className={iconButton}>
                           <Trash2 size={16} />
                         </button>
                       )}
@@ -267,7 +269,7 @@ export default function CampusCalendar({
         >
           <form onSubmit={handleSubmitForm} className="space-y-5">
             <Notice notice={errorMessage ? { type: 'error', text: errorMessage } : null} />
-            <FormField id="entry-title" label="Title" required value={formTitle} onChange={(e) => setFormTitle(e.target.value)} />
+            <FormField id="entry-title" label="Title" required maxLength={160} value={formTitle} onChange={(e) => setFormTitle(e.target.value)} />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-4">
               <FormField id="entry-date" label="Date" type="date" required value={formDate} onChange={(e) => setFormDate(e.target.value)} />
               <FormField id="entry-time" label="Time, optional" type="time" value={formTime} onChange={(e) => setFormTime(e.target.value)} />
@@ -294,6 +296,7 @@ export default function CampusCalendar({
 
       {deleteConfirmEvent && (
         <Dialog title="Delete this entry?" onClose={() => setDeleteConfirmEvent(null)} size="max-w-md">
+          <Notice notice={deleteError ? { type: 'error', text: deleteError } : null} />
           <p className="text-base">{deleteConfirmEvent.title} will be removed from your calendar.</p>
           <div className="mt-5 flex justify-end gap-3">
             <button type="button" onClick={() => setDeleteConfirmEvent(null)} className={secondaryButton}>

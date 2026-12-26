@@ -6,6 +6,9 @@ import { FEEDBACK_TOPICS } from '@/lib/feedback';
 import { eventsApi, pollsApi, feedbackApi } from '@/lib/api';
 import { Competition, EventItem, PollItem, FeedbackSubmission } from '@/lib/types';
 import { formatClock, formatDay, formatWhen } from '@/lib/dateUtils';
+import { useFormSubmit } from '@/hooks/useFormSubmit';
+import { toIsoDate } from '@/lib/classSessions';
+import { COPY_FAILED, copyText } from '@/lib/clipboard';
 import CreatePollDialog from '@/components/CreatePollDialog';
 import Dialog from '@/components/Dialog';
 import {
@@ -84,6 +87,7 @@ export default function StaffDashboardPage() {
   } | null>(null);
   const [copiedToken, setCopiedToken] = useState('');
 
+  const form = useFormSubmit();
   const [notification, setNotification] = useState<NoticeMessage | null>(null);
 
   useEffect(() => {
@@ -115,9 +119,8 @@ export default function StaffDashboardPage() {
     setLoading(false);
   };
 
-  const handleCreateEvent = async (e: React.FormEvent) => {
-    e.preventDefault();
-    try {
+  const handleCreateEvent = (e: React.FormEvent) =>
+    form.submit(e, async () => {
       const formData = new FormData();
       formData.append('data', JSON.stringify({ ...newEvent, capacity: newEvent.capacity ? Number(newEvent.capacity) : null }));
       await eventsApi.createEvent(formData);
@@ -126,14 +129,10 @@ export default function StaffDashboardPage() {
       setShowEventModal(false);
       setNewEvent(EMPTY_EVENT);
       loadData();
-    } catch (err: any) {
-      setNotification({ type: 'error', text: err.message || 'Failed to create event.' });
-    }
-  };
+    });
 
-  const handleCreateCompetition = async (e: React.FormEvent) => {
-    e.preventDefault();
-    try {
+  const handleCreateCompetition = (e: React.FormEvent) =>
+    form.submit(e, async () => {
       const hostList = newCompetition.hosts.split(',').map((h) => h.trim()).filter(Boolean);
       await eventsApi.createCompetition({
         title: newCompetition.title,
@@ -149,10 +148,7 @@ export default function StaffDashboardPage() {
       setShowCompetitionModal(false);
       setNewCompetition(EMPTY_COMPETITION);
       loadData();
-    } catch (err: any) {
-      setNotification({ type: 'error', text: err.message || 'Failed to create competition.' });
-    }
-  };
+    });
 
   const handleDeleteCompetition = async (id: number) => {
     if (!confirm('Delete this competition?')) return;
@@ -248,13 +244,13 @@ export default function StaffDashboardPage() {
     <RoleGuard allowedRoles={['Staff', 'Admin', 'Master Admin']}>
       <div className={page}>
         <PageHeader title="Feedback and events">
-          <button type="button" onClick={() => setShowEventModal(true)} className={secondaryButton}>
+          <button type="button" onClick={() => { form.clearError(); setShowEventModal(true); }} className={secondaryButton}>
             New event
           </button>
           <button type="button" onClick={() => setShowPollModal(true)} className={secondaryButton}>
             New poll
           </button>
-          <button type="button" onClick={() => setShowCompetitionModal(true)} className={secondaryButton}>
+          <button type="button" onClick={() => { form.clearError(); setShowCompetitionModal(true); }} className={secondaryButton}>
             New competition
           </button>
         </PageHeader>
@@ -499,14 +495,12 @@ export default function StaffDashboardPage() {
               </a>
               <button
                 type="button"
-                onClick={() => {
-                  navigator.clipboard.writeText(qrModalData.token);
-                  setCopiedToken(qrModalData.token);
-                }}
+                onClick={async () => setCopiedToken((await copyText(qrModalData.token)) ? qrModalData.token : COPY_FAILED)}
                 className={textButton}
               >
                 {copiedToken === qrModalData.token ? 'Copied' : 'Copy code'}
               </button>
+              {copiedToken === COPY_FAILED && <p role="alert" className="text-sm">{COPY_FAILED}</p>}
             </div>
           </Dialog>
         )}
@@ -514,12 +508,13 @@ export default function StaffDashboardPage() {
         {showCompetitionModal && (
           <Dialog title="New competition" onClose={() => setShowCompetitionModal(false)}>
             <form onSubmit={handleCreateCompetition} className="space-y-5">
+              <Notice notice={form.error ? { type: 'error', text: form.error } : null} />
               <FormField id="competition-title" label="Name" required value={newCompetition.title} onChange={(e) => setNewCompetition({ ...newCompetition, title: e.target.value })} />
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-4">
                 <FormField id="competition-hosts" label="Run by" required value={newCompetition.hosts} onChange={(e) => setNewCompetition({ ...newCompetition, hosts: e.target.value })} />
                 <FormField id="competition-reward" label="Reward" required value={newCompetition.reward} onChange={(e) => setNewCompetition({ ...newCompetition, reward: e.target.value })} />
                 <FormField id="competition-venue" label="Place" required value={newCompetition.venue} onChange={(e) => setNewCompetition({ ...newCompetition, venue: e.target.value })} />
-                <FormField id="competition-due" label="Closes, optional" type="date" value={newCompetition.due} onChange={(e) => setNewCompetition({ ...newCompetition, due: e.target.value })} />
+                <FormField id="competition-due" label="Closes, optional" type="date" min={toIsoDate(new Date())} value={newCompetition.due} onChange={(e) => setNewCompetition({ ...newCompetition, due: e.target.value })} />
               </div>
               <FormField id="competition-places" label="Places" type="number" min={1} value={newCompetition.maxParticipants} onChange={(e) => setNewCompetition({ ...newCompetition, maxParticipants: Number(e.target.value) })} />
               <TextAreaField id="competition-details" label="Details" required value={newCompetition.description} onChange={(e) => setNewCompetition({ ...newCompetition, description: e.target.value })} />
@@ -527,8 +522,8 @@ export default function StaffDashboardPage() {
                 <button type="button" onClick={() => setShowCompetitionModal(false)} className={secondaryButton}>
                   Cancel
                 </button>
-                <button type="submit" className={primaryButton}>
-                  Publish competition
+                <button type="submit" disabled={form.saving} className={primaryButton}>
+                  {form.saving ? 'Publishing...' : 'Publish competition'}
                 </button>
               </div>
             </form>
@@ -538,6 +533,7 @@ export default function StaffDashboardPage() {
         {showEventModal && (
           <Dialog title="New event" onClose={() => setShowEventModal(false)}>
             <form onSubmit={handleCreateEvent} className="space-y-5">
+              <Notice notice={form.error ? { type: 'error', text: form.error } : null} />
               <FormField id="event-title" label="Name" required value={newEvent.title} onChange={(e) => setNewEvent({ ...newEvent, title: e.target.value })} />
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-4">
                 <SelectField id="event-type" label="Type" value={newEvent.type} onChange={(e) => setNewEvent({ ...newEvent, type: e.target.value })}>
@@ -546,7 +542,7 @@ export default function StaffDashboardPage() {
                   <option value="Academic">Academic</option>
                   <option value="Guild">Guild</option>
                 </SelectField>
-                <FormField id="event-date" label="Date" type="date" required value={newEvent.date} onChange={(e) => setNewEvent({ ...newEvent, date: e.target.value })} />
+                <FormField id="event-date" label="Date" type="date" required min={toIsoDate(new Date())} value={newEvent.date} onChange={(e) => setNewEvent({ ...newEvent, date: e.target.value })} />
                 <FormField id="event-start" label="Start time, optional" type="time" value={newEvent.start_time} onChange={(e) => setNewEvent({ ...newEvent, start_time: e.target.value })} />
                 <FormField id="event-capacity" label="Places, blank for no limit" type="number" min={1} value={newEvent.capacity} onChange={(e) => setNewEvent({ ...newEvent, capacity: e.target.value })} />
               </div>
@@ -556,8 +552,8 @@ export default function StaffDashboardPage() {
                 <button type="button" onClick={() => setShowEventModal(false)} className={secondaryButton}>
                   Cancel
                 </button>
-                <button type="submit" className={primaryButton}>
-                  Publish event
+                <button type="submit" disabled={form.saving} className={primaryButton}>
+                  {form.saving ? 'Publishing...' : 'Publish event'}
                 </button>
               </div>
             </form>

@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useConsent } from '@/context/ConsentContext';
+import { emailEnabled } from '@/lib/features';
 import { usersApi } from '@/lib/api';
 import Dialog from '@/components/Dialog';
 import { FormField, muted, Notice, NoticeMessage, primaryButton, secondaryButton } from '@/components/ui';
@@ -105,10 +106,10 @@ export default function UserSettingsModal({ isOpen, onClose }: UserSettingsModal
       <form onSubmit={handleSaveProfile} className="space-y-5">
         <Notice notice={feedback && !(feedback.type === 'success' && hasChanges) ? feedback : null} />
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-4">
-          <FormField id="account-first-name" label="First name" required value={firstName} onChange={(e) => setFirstName(e.target.value)} />
-          <FormField id="account-last-name" label="Last name" value={lastName} onChange={(e) => setLastName(e.target.value)} />
+          <FormField id="account-first-name" label="First name" required maxLength={100} value={firstName} onChange={(e) => setFirstName(e.target.value)} />
+          <FormField id="account-last-name" label="Last name" maxLength={100} value={lastName} onChange={(e) => setLastName(e.target.value)} />
         </div>
-        <FormField id="account-phone" label="Phone number" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
+        <FormField id="account-phone" label="Phone number" type="tel" maxLength={30} value={phone} onChange={(e) => setPhone(e.target.value)} />
         <button type="submit" disabled={!hasChanges || saving} className={primaryButton}>
           {saving ? 'Saving...' : 'Save changes'}
         </button>
@@ -134,7 +135,9 @@ export default function UserSettingsModal({ isOpen, onClose }: UserSettingsModal
             Change privacy choices
           </button>
         </div>
-        <p className={muted}>To change your password, sign out and choose Forgot password on the sign-in page.</p>
+        {emailEnabled && (
+          <p className={muted}>To change your password, sign out and choose Forgot password on the sign-in page.</p>
+        )}
       </div>
     </Dialog>
   );

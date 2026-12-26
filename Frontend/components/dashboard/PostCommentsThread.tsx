@@ -142,7 +142,10 @@ export default function PostCommentsThread({
           {!comment.parent_id && (
             <button
               type="button"
-              onClick={() => setReplyingToId(replyingToId === comment.id ? null : comment.id)}
+              onClick={() => {
+                setReplyText('');
+                setReplyingToId(replyingToId === comment.id ? null : comment.id);
+              }}
               className={textButton}
             >
               {replyingToId === comment.id ? 'Cancel reply' : 'Reply'}
@@ -168,6 +171,7 @@ export default function PostCommentsThread({
           aria-label="Write a comment"
           value={newCommentText}
           onChange={(e) => setNewCommentText(e.target.value)}
+          maxLength={5000}
           placeholder="Write a comment"
           className={`flex-1 min-w-0 ${field}`}
         />
@@ -199,6 +203,7 @@ export default function PostCommentsThread({
                     <input
                       type="text"
                       autoFocus
+                      maxLength={5000}
                       aria-label={`Reply to ${comment.resolved_name || comment.author_name}`}
                       value={replyText}
                       onChange={(e) => setReplyText(e.target.value)}

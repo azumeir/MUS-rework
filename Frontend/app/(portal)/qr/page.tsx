@@ -43,11 +43,11 @@ const redeemCode = async (code: string, isStaff: boolean): Promise<string> => {
     const result = await timetableApi.checkIn(classQr);
     return result.message;
   }
-  if (code.startsWith('REWD-')) {
+  if (/^REWD-/i.test(code)) {
     const result = await rewardsApi.claim(code);
     return result.message;
   }
-  if (code.startsWith('COMP-')) {
+  if (/^COMP-/i.test(code)) {
     const result = await eventsApi.registerCompetition({ token: code });
     return result.message;
   }

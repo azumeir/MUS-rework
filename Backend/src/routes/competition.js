@@ -4,7 +4,7 @@ const multer = require('multer');
 
 const { getPool } = require('../db');
 const { optionalAuth, requireAuth, requireStaff } = require('../utils/auth');
-const { CAMPUS_TODAY_SQL, isCalendarDate } = require('../utils/campusTime');
+const { CAMPUS_TODAY_SQL, campusDay, isCalendarDate } = require('../utils/campusTime');
 const { recordActivity, withTransaction, RequestError, sendError } = require('../services/activity');
 
 const router = express.Router();
@@ -115,6 +115,7 @@ router.post('/', requireStaff, upload.single('banner'), async (req, res) => {
   try {
     const data = readPayload(req.body);
     const isUpdate = data.id !== undefined && data.id !== null;
+    if (!isUpdate && data.due && data.due < campusDay()) throw new RequestError(400, 'The closing date has already passed.');
     const updateId = isUpdate ? parseId(data.id) : null;
     if (isUpdate && !updateId) throw new RequestError(400, 'Invalid competition ID.');
 

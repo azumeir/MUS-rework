@@ -6,6 +6,8 @@ import { SESSION_EXPIRED_EVENT } from '@/lib/api';
 import { homePathFor } from '@/lib/roles';
 import { User, UserRole } from '@/lib/types';
 
+const PERSONAL_KEYS = ['musCart', 'mus_community_draft'];
+
 const clearStoredSession = () => {
   localStorage.removeItem('musAuthToken');
   localStorage.removeItem('musAuthUser');
@@ -71,6 +73,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener(SESSION_EXPIRED_EVENT, handleExpiredSession);
   }, [router]);
 
+  const userId = user?.id ?? null;
+  useEffect(() => {
+    if (loading) return;
+    const followOtherTab = (event: StorageEvent) => {
+      if (event.key !== 'musAuthUser') return;
+      const nextUserId = event.newValue ? JSON.parse(event.newValue).id : null;
+      if (nextUserId !== userId) window.location.reload();
+    };
+    window.addEventListener('storage', followOtherTab);
+    return () => window.removeEventListener('storage', followOtherTab);
+  }, [loading, userId]);
+
   const login = (newToken: string, newUser: User, customRedirect?: string) => {
     localStorage.setItem('musAuthToken', newToken);
     localStorage.setItem('musAuthUser', JSON.stringify(newUser));
@@ -83,8 +97,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = () => {
     clearStoredSession();
+    PERSONAL_KEYS.forEach((key) => localStorage.removeItem(key));
     setToken(null);
     setUser(null);
+    setSessionExpired(false);
     router.replace('/');
   };
 

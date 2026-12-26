@@ -6,12 +6,14 @@ import { PollItem } from '@/lib/types';
 interface ActivePollsWidgetProps {
   polls: PollItem[];
   votedPolls: Record<number, number>;
+  busyPollId: number | null;
   onVote: (pollId: number, optionId: number) => void;
 }
 
 export default function ActivePollsWidget({
   polls,
   votedPolls,
+  busyPollId,
   onVote,
 }: ActivePollsWidgetProps) {
   return (
@@ -43,7 +45,8 @@ export default function ActivePollsWidget({
                       <button
                         key={option.id}
                         type="button"
-                        onClick={() => onVote(Number(poll.id), Number(option.id))}
+                        onClick={(e) => e.detail < 2 && onVote(Number(poll.id), Number(option.id))}
+                        disabled={busyPollId === poll.id}
                         aria-pressed={isVoted}
                         className={`relative w-full overflow-hidden text-left px-3 py-2 rounded-md border text-sm cursor-pointer ${
                           isVoted

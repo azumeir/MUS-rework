@@ -58,8 +58,8 @@ export default function MerchandisePage() {
   }, []);
 
   useEffect(() => {
-    loadProducts();
-  }, [loadProducts]);
+    if (!isCartOpen) loadProducts();
+  }, [isCartOpen, loadProducts]);
 
   useEffect(() => {
     if (isAuthenticated && !isCartOpen) loadOrders();

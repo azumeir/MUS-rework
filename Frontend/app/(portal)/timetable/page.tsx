@@ -106,8 +106,10 @@ export default function TimetablePage() {
   useEffect(() => {
     if (!isAuthenticated) return;
     loadTimetable().then((classes) => {
-      const requested = new URLSearchParams(window.location.search).get('class')?.toLowerCase();
-      const target = requested && classes.find((s) => s.id.toLowerCase() === requested || s.code.toLowerCase() === requested);
+      const params = new URLSearchParams(window.location.search);
+      const requested = params.get('class')?.toLowerCase();
+      const matches = classes.filter((s) => String(s.id) === requested || s.code.toLowerCase() === requested);
+      const target = matches.find((s) => nextClassDate(s.day) === params.get('date')) ?? matches[0];
       if (target) {
         setSelectedDay(target.day);
         setActiveClassId(target.id);

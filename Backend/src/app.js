@@ -10,6 +10,7 @@ const feedbackRoutes = require('./routes/feedback');
 const recoRoutes = require('./routes/reco');
 const merchRoutes = require('./routes/merchandise');
 const { limiter, postLimiter } = require('./middleware/rateLimit');
+const { checkInput } = require('./middleware/checkInput');
 const auditRoutes = require('./routes/audit');
 const { auditMiddleware } = require('./middleware/auditMiddleware');
 const { dailySandboxReset } = require('./services/sandboxReset');
@@ -35,6 +36,7 @@ app.use(
 );
 app.use('/api/feedback', express.json({ limit: '15mb' }));
 app.use(express.json({ limit: '1mb' }));
+app.use(checkInput);
 
 app.get('/health', (_req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });

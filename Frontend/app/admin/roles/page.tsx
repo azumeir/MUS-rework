@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import RoleGuard from '@/components/RoleGuard';
+import { useFormSubmit } from '@/hooks/useFormSubmit';
 import { adminApi } from '@/lib/api';
 import { User } from '@/lib/types';
 import { formatDay } from '@/lib/dateUtils';
@@ -32,7 +33,7 @@ export default function ManageRolesPage() {
   const [selectedRoleFilter, setSelectedRoleFilter] = useState('All');
   const [notification, setNotification] = useState<NoticeMessage | null>(null);
   const [showCreateModal, setShowCreateModal] = useState(false);
-  const [createLoading, setCreateLoading] = useState(false);
+  const form = useFormSubmit();
   const [newUser, setNewUser] = useState(EMPTY_USER);
 
   useEffect(() => {
@@ -67,7 +68,7 @@ export default function ManageRolesPage() {
       );
       setNotification({
         type: 'success',
-        text: `${previousUser?.email} is now ${newRole === 'Admin' ? 'an administrator' : `a ${newRole.toLowerCase()}`}.`,
+        text: `${previousUser?.email} now has the ${newRole} role.`,
       });
     } catch (err: any) {
       if (previousRole) {
@@ -82,42 +83,19 @@ export default function ManageRolesPage() {
     }
   };
 
-  const handleCreateUser = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newUser.email || !newUser.password) {
-      setNotification({ type: 'error', text: 'Email and password are required.' });
-      return;
-    }
-
-    try {
-      setCreateLoading(true);
-      const res = await adminApi.createUser({
-        firstName: newUser.firstName,
-        lastName: newUser.lastName,
-        email: newUser.email,
-        role: newUser.role,
-        phone: newUser.phone,
-        password: newUser.password,
-      });
-
+  const handleCreateUser = (e: React.FormEvent) =>
+    form.submit(e, async () => {
+      const res = await adminApi.createUser(newUser);
       if (res.user) {
         setUsers((prev) => [res.user, ...prev]);
       }
       setNotification({
         type: 'success',
-        text: `${newUser.email} now has a ${newUser.role.toLowerCase()} account.`,
+        text: `${newUser.email} now has the ${newUser.role} role.`,
       });
       setShowCreateModal(false);
       setNewUser(EMPTY_USER);
-    } catch (err: any) {
-      setNotification({
-        type: 'error',
-        text: err.message || 'The account was not created.',
-      });
-    } finally {
-      setCreateLoading(false);
-    }
-  };
+    });
 
   const filteredUsers = users.filter((u) => {
     const matchRole =
@@ -137,7 +115,7 @@ export default function ManageRolesPage() {
     <RoleGuard allowedRoles={['Admin', 'Master Admin']}>
       <div className={page}>
         <PageHeader title="Accounts" intro="A new role applies straight away. That person sees the new menus after they sign in again.">
-          <button type="button" onClick={() => setShowCreateModal(true)} className={primaryButton}>
+          <button type="button" onClick={() => { form.clearError(); setShowCreateModal(true); }} className={primaryButton}>
             Add staff or admin
           </button>
         </PageHeader>
@@ -213,16 +191,17 @@ export default function ManageRolesPage() {
         {showCreateModal && (
           <Dialog title="Add staff or admin" onClose={() => setShowCreateModal(false)}>
             <form onSubmit={handleCreateUser} className="space-y-5">
+              <Notice notice={form.error ? { type: 'error', text: form.error } : null} />
               <SelectField id="new-role" label="Role" value={newUser.role} onChange={update('role')}>
                 <option value="Staff">Staff: events, polls, orders and posts</option>
                 <option value="Admin">Admin: everything, including accounts</option>
               </SelectField>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-4">
-                <FormField id="new-first-name" label="First name" autoComplete="off" value={newUser.firstName} onChange={update('firstName')} />
-                <FormField id="new-last-name" label="Last name" autoComplete="off" value={newUser.lastName} onChange={update('lastName')} />
+                <FormField id="new-first-name" label="First name" required maxLength={100} autoComplete="off" value={newUser.firstName} onChange={update('firstName')} />
+                <FormField id="new-last-name" label="Last name" maxLength={100} autoComplete="off" value={newUser.lastName} onChange={update('lastName')} />
               </div>
               <FormField id="new-email" label="Email address" type="email" required autoComplete="off" value={newUser.email} onChange={update('email')} />
-              <FormField id="new-phone" label="Phone number, optional" type="tel" autoComplete="off" value={newUser.phone} onChange={update('phone')} />
+              <FormField id="new-phone" label="Phone number, optional" type="tel" maxLength={30} autoComplete="off" value={newUser.phone} onChange={update('phone')} />
               <FormField
                 id="new-password"
                 label="First password"
@@ -237,8 +216,8 @@ export default function ManageRolesPage() {
                 <button type="button" onClick={() => setShowCreateModal(false)} className={secondaryButton}>
                   Cancel
                 </button>
-                <button type="submit" disabled={createLoading} className={primaryButton}>
-                  {createLoading ? 'Adding...' : 'Add account'}
+                <button type="submit" disabled={form.saving} className={primaryButton}>
+                  {form.saving ? 'Adding...' : 'Add account'}
                 </button>
               </div>
             </form>
