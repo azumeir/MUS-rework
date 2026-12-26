@@ -258,6 +258,10 @@ export default function RegisterPage() {
           onChange={update('confirmPassword')}
         />
 
+        <p className="text-sm">
+          This is a demo site. New accounts and everything in them are deleted once a day, after midnight Singapore time.
+        </p>
+
         <button type="submit" disabled={loading} className={`w-full py-2.5 ${primaryButton}`}>
           {loading ? 'Creating account...' : 'Create account'}
         </button>

@@ -473,6 +473,11 @@ const applySchema = async (client) => {
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
   )`);
 
+  await client.query(`CREATE TABLE IF NOT EXISTS sandbox_resets (
+    reset_day DATE PRIMARY KEY,
+    reset_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  )`);
+
   await client.query(`CREATE TABLE IF NOT EXISTS study_pod_reservations (
     id SERIAL PRIMARY KEY,
     user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,

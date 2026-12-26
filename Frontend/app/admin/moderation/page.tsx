@@ -163,8 +163,9 @@ export default function ModerationPage() {
         {showResetModal && (
           <Dialog title="Reset the demo data?" onClose={() => setShowResetModal(false)} size="max-w-md">
             <p className="text-base">
-              This deletes every account that is not a demo account, along with test posts, orders and bookings, and restores the
-              shop stock. The Admin, Staff, Student and Guest demo accounts stay. It cannot be undone.
+              This deletes every account that is not a demo account, along with all orders, bookings and feedback. Posts,
+              events, polls, competitions and the shop go back to how they started. The Admin, Staff, Student and Guest demo
+              accounts stay. It cannot be undone.
             </p>
             <div className="mt-5 flex justify-end gap-3">
               <button type="button" onClick={() => setShowResetModal(false)} className={secondaryButton}>

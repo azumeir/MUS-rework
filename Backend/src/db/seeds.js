@@ -258,6 +258,7 @@ const seedMerchandiseData = async (client, { overwrite = false } = {}) => {
                   image_url = EXCLUDED.image_url,
                   sizes = EXCLUDED.sizes,
                   is_featured = EXCLUDED.is_featured,
+                  is_active = EXCLUDED.is_active,
                   updated_at = NOW()`
              : 'DO NOTHING'
          }`,
@@ -334,12 +335,15 @@ const seedUsersData = async (client, { overwrite = false } = {}) => {
          ON CONFLICT (email) ${
            overwrite
              ? `DO UPDATE SET
+                  personal_email = EXCLUDED.personal_email,
                   role = EXCLUDED.role,
                   first_name = EXCLUDED.first_name,
                   last_name = EXCLUDED.last_name,
                   student_id = EXCLUDED.student_id,
                   phone = EXCLUDED.phone,
                   password_hash = EXCLUDED.password_hash,
+                  interests_text = '',
+                  interest_embedding = NULL,
                   updated_at = NOW()`
              : 'DO NOTHING'
          }`,

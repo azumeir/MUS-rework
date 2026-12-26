@@ -56,7 +56,11 @@ export default function PrivacyPage() {
           <ul className={list}>
             <li>Posts and comments are checked, and staff can hide or remove them.</li>
             <li>No payments are taken. Please do not enter card details anywhere on this site.</li>
-            <li>Demo accounts are shared, so do not put anything private in them. Demo data can be reset at any time.</li>
+            <li>Demo accounts are shared, so do not put anything private in them.</li>
+            <li>
+              The site goes back to its starting data once a day, after midnight Singapore time. That deletes accounts people
+              have created, along with their posts, orders, bookings and feedback. The log of changes is kept.
+            </li>
           </ul>
         </section>
 

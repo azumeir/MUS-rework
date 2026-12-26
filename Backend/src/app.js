@@ -12,6 +12,7 @@ const merchRoutes = require('./routes/merchandise');
 const { limiter, postLimiter } = require('./middleware/rateLimit');
 const auditRoutes = require('./routes/audit');
 const { auditMiddleware } = require('./middleware/auditMiddleware');
+const { dailySandboxReset } = require('./services/sandboxReset');
 const competitionRoutes = require('./routes/competition');
 const eventsRoute = require('./routes/events');
 const usersRoutes = require('./routes/users');
@@ -39,6 +40,7 @@ app.get('/health', (_req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
+app.use('/api', dailySandboxReset);
 app.use(auditMiddleware);
 app.use('/api/consent', consentRoutes);
 app.use('/api/dashboard', dashboardRoutes);
