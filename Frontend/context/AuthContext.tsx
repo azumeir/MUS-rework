@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { SESSION_EXPIRED_EVENT } from '@/lib/api';
+import { homePathFor } from '@/lib/roles';
 import { User, UserRole } from '@/lib/types';
 
 const clearStoredSession = () => {
@@ -46,7 +47,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const storedUser = localStorage.getItem('musAuthUser');
       if (storedToken && isTokenExpired(storedToken)) {
         clearStoredSession();
-        setSessionExpired(true);
+        setSessionExpired(window.location.pathname !== '/');
       } else if (storedToken && storedUser) {
         setToken(storedToken);
         setUser(JSON.parse(storedUser));
@@ -77,21 +78,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSessionExpired(false);
     setUser(newUser);
 
-    if (customRedirect) {
-      router.replace(customRedirect);
-      return;
-    }
-
-    const normalizedRole = (newUser.role || '').toLowerCase();
-    if (normalizedRole.includes('admin')) {
-      router.replace('/admin/dashboard');
-    } else if (normalizedRole.includes('staff')) {
-      router.replace('/staff/dashboard');
-    } else if (normalizedRole.includes('guest') || normalizedRole.includes('visitor')) {
-      router.replace('/guest');
-    } else {
-      router.replace('/dashboard');
-    }
+    router.replace(customRedirect || homePathFor(newUser.role));
   };
 
   const logout = () => {

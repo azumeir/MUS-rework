@@ -2,18 +2,19 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import RoleGuard from '@/components/RoleGuard';
+import ActivityList from '@/components/ActivityList';
 import { adminApi } from '@/lib/api';
-import { divided, field, LoadError, muted, Notice, NoticeMessage, page, PageHeader, secondaryButton, Tabs, textButton } from '@/components/ui';
+import { parseActivity } from '@/lib/activity';
+import { field, LoadError, muted, Notice, NoticeMessage, page, PageHeader, secondaryButton, Tabs, textButton } from '@/components/ui';
 
 const TABS = [
   { id: 'today', label: 'Today' },
   { id: 'all', label: 'All entries' },
 ] as const;
 
-const LOG_LINE = /^(\d{4}-\d{2}-\d{2}):(\d{2}:\d{2}:\d{2})\s*(.*)$/;
-
 export default function AuditLogsPage() {
   const [rawLogs, setRawLogs] = useState<string>('');
+  const [names, setNames] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [search, setSearch] = useState('');
@@ -27,8 +28,13 @@ export default function AuditLogsPage() {
       setLoading(true);
       setLoadError('');
       setCopied(false);
-      const data = await adminApi.getAuditLogs({ filter: timeFilter });
-      setRawLogs(data);
+      const [log, accounts] = await Promise.all([adminApi.getAuditLogs({ filter: timeFilter }), adminApi.getUsers()]);
+      setNames(
+        Object.fromEntries(
+          accounts.users.map((user: { id: number; name?: string; email: string }) => [user.id, user.name || user.email])
+        )
+      );
+      setRawLogs(log);
     } catch (error) {
       setRawLogs('');
       setLoadError(error instanceof Error ? error.message : 'Please try again.');
@@ -86,15 +92,21 @@ export default function AuditLogsPage() {
     }
   };
 
+  const query = search.trim().toLowerCase();
   const lines = rawLogs
     .split('\n')
-    .filter((l) => l.trim() !== '')
-    .filter((l) => l.toLowerCase().includes(search.toLowerCase()));
+    .filter((line) => {
+      if (!line.trim()) return false;
+      const entry = parseActivity(line);
+      const text = entry ? `${names[entry.userId ?? ''] ?? ''} ${entry.action} ${entry.problem}` : line;
+      return text.toLowerCase().includes(query);
+    })
+    .reverse();
 
   return (
     <RoleGuard allowedRoles={['Admin', 'Master Admin']}>
       <div className={page}>
-        <PageHeader title="Logs" intro="Every change made on the site: when, by whom and whether it worked.">
+        <PageHeader title="Logs" intro="Every sign-in and change made on the site, newest first. The download has the full technical record.">
           <button type="button" onClick={handleDownload} disabled={!rawLogs} className={secondaryButton}>
             Download
           </button>
@@ -115,7 +127,7 @@ export default function AuditLogsPage() {
           <input
             type="search"
             aria-label="Search the log"
-            placeholder="Search by address, account or status"
+            placeholder="Search by name or action"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className={`w-full max-w-md ${field}`}
@@ -140,25 +152,9 @@ export default function AuditLogsPage() {
               <p className={`mb-2 text-sm ${muted}`}>
                 {lines.length} {lines.length === 1 ? 'entry' : 'entries'}
               </p>
-              <ol className={`max-h-[60vh] overflow-y-auto border-y border-neutral-200 dark:border-neutral-800 text-sm ${divided}`}>
-                {lines.map((line, i) => {
-                  const [, day, time, entry] = line.match(LOG_LINE) || [];
-                  const failedRequest = /Status: [45]/.test(line);
-                  return (
-                    <li key={i} className="py-2 flex flex-col sm:flex-row sm:gap-6">
-                      {time && (
-                        <span className={`shrink-0 tabular-nums ${muted}`}>
-                          {timeFilter === 'all' && `${day} `}
-                          {time}
-                        </span>
-                      )}
-                      <span className={`min-w-0 break-words ${failedRequest ? 'font-semibold text-rose-700 dark:text-rose-300' : ''}`}>
-                        {entry || line}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ol>
+              <div className="border-y border-neutral-200 dark:border-neutral-800">
+                <ActivityList lines={lines} names={names} showDay={timeFilter === 'all'} />
+              </div>
             </>
           )}
         </div>

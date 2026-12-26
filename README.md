@@ -42,9 +42,9 @@ npm run db:migrate
 npm run dev
 ```
 
-The site opens at http://localhost:3001 and the API runs on port 3000. The sign-in page has buttons that fill in a demo admin, staff, student or guest account.
+The site opens at http://localhost:3001 and the API runs on port 3000. The sign-in page has buttons that sign you in as a demo student, staff member, admin or guest.
 
-Creating an account and resetting a password both send a code by email, so they only work once the `SMTP_` settings are filled in.
+Creating an account and resetting a password both send a code by email, so those pages stay hidden until the `SMTP_` settings are filled in and `NEXT_PUBLIC_EMAIL_ENABLED` is `true`.
 
 ## Tests
 
@@ -64,7 +64,7 @@ The live frontend is on Vercel. Set `BACKEND_INTERNAL_URL` there to the address 
 
 ## Screenshots
 
-These use the demo accounts and starter data.
+These use the demo accounts and starter data. Creating an account, signing in with a code and resetting a password only show when email is set up.
 
 ### Signing in and public pages
 
@@ -104,9 +104,9 @@ Dashboard
 
 ### Staff
 
-| Staff | Stock and orders |
+| Feedback and events | Stock and orders |
 |---|---|
-| ![Staff page](docs/screenshots/staff.webp) | ![Stock and orders page](docs/screenshots/staff-stock.webp) |
+| ![Feedback and events page](docs/screenshots/staff.webp) | ![Stock and orders page](docs/screenshots/staff-stock.webp) |
 
 | Codes and passes |
 |---|
@@ -114,9 +114,9 @@ Dashboard
 
 ### Admin
 
-| Admin | Accounts |
+| Overview | Accounts |
 |---|---|
-| ![Admin page](docs/screenshots/admin.webp) | ![Accounts page](docs/screenshots/admin-accounts.webp) |
+| ![Overview page](docs/screenshots/admin.webp) | ![Accounts page](docs/screenshots/admin-accounts.webp) |
 
 | Moderation | Polls |
 |---|---|

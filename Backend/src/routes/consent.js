@@ -94,7 +94,7 @@ router.get('/', async (req, res) => {
     }
 
     if (!row) {
-      return res.status(404).json({ success: false, message: 'No consent preferences found.' });
+      return res.json({ success: true, preferences: null });
     }
 
     respondWithPreferences(res, rowToPreferences(row), sessionToken, !userId && !!sessionToken);

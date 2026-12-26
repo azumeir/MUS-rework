@@ -8,7 +8,9 @@ import { merchApi } from '@/lib/api';
 import { MerchOrder } from '@/lib/types';
 import { useModalDialog } from '@/lib/useModalDialog';
 import { Minus, Plus, X } from '@/components/icons';
-import { FormField, muted, Notice, primaryButton, secondaryButton, textButton } from '@/components/ui';
+import { FormField, muted, Notice, primaryButton, secondaryButton, SelectField, textButton } from '@/components/ui';
+
+const PICKUP_PLACES = ['Boola Katitjin, Level 1 desk', 'Library front desk', 'Guild office'];
 
 export default function CartDrawer() {
   const { isCartOpen } = useCart();
@@ -29,7 +31,7 @@ function OpenCart() {
   const { user, isAuthenticated } = useAuth();
 
   const [step, setStep] = useState<'cart' | 'pickup' | 'success'>('cart');
-  const [pickupLocation, setPickupLocation] = useState('');
+  const [pickupLocation, setPickupLocation] = useState(PICKUP_PLACES[0]);
   const [pickupNote, setPickupNote] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
@@ -54,7 +56,7 @@ function OpenCart() {
           fullName,
           email: user.email,
           phone: user.phone || '',
-          address1: pickupLocation.trim(),
+          address1: pickupLocation,
           address2: pickupNote.trim(),
         },
       });
@@ -149,18 +151,19 @@ function OpenCart() {
 
           {step === 'pickup' && (
             <form id="pickup-form" onSubmit={handlePlaceOrder} className="space-y-5">
-              <FormField
+              <SelectField
                 id="pickup-location"
-                label="Pickup place on campus"
-                required
-                maxLength={200}
+                label="Pickup place"
                 value={pickupLocation}
                 onChange={(e) => setPickupLocation(e.target.value)}
-                hint="For example Library or Student Hub"
-              />
+              >
+                {PICKUP_PLACES.map((place) => (
+                  <option key={place}>{place}</option>
+                ))}
+              </SelectField>
               <FormField
                 id="pickup-note"
-                label="Room or locker, optional"
+                label="Note for staff, optional"
                 maxLength={200}
                 value={pickupNote}
                 onChange={(e) => setPickupNote(e.target.value)}

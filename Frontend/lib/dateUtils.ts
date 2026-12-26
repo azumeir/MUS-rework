@@ -1,5 +1,5 @@
 export function formatPostDate(rawDate?: string): string {
-  if (!rawDate) return 'Recent';
+  if (!rawDate) return '';
   const date = new Date(rawDate);
   if (isNaN(date.getTime())) {
     return rawDate;
@@ -16,18 +16,14 @@ export function formatPostDate(rawDate?: string): string {
     return 'Yesterday';
   }
   if (diffDays < 7) {
-    return date.toLocaleDateString('en-US', { weekday: 'long' });
+    return date.toLocaleDateString('en-AU', { weekday: 'long' });
   }
 
-  const isSameYear = date.getFullYear() === now.getFullYear();
-  if (isSameYear && diffDays < 365) {
-    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-  }
-
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
+  return date.toLocaleDateString('en-AU', {
+    day: 'numeric',
+    month: 'short',
+    ...(date.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }),
+  });
 }
 
 const parseIsoDate = (isoDate: string) => {
@@ -50,3 +46,8 @@ export function formatWhen(timestamp: string) {
   const day = date.toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' });
   return `${day}, ${formatClock(`${date.getHours()}:${date.getMinutes()}`)}`;
 }
+
+export const formatClassTime = (text: string) =>
+  text.replace(/\b0?(\d{1,2}):(\d{2}) (AM|PM)/g, (_match, hours, minutes, half) =>
+    `${hours}${minutes === '00' ? '' : `:${minutes}`} ${half.toLowerCase()}`
+  );

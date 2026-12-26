@@ -59,6 +59,8 @@ export function ConsentProvider({ children }: { children: ReactNode }) {
             // ignore localStorage quota errors
           }
           setIsBannerVisible(false);
+        } else if (!hasLocalRecord) {
+          setIsBannerVisible(true);
         }
       })
       .catch(() => {

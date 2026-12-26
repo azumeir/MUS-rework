@@ -1,11 +1,6 @@
-/**
- * MUSEngage — Database Seed Runners
- * Seeds initial campus news, events, starter polls, student spotlights, and merchandise.
- */
-
 const timetableClasses = require('./timetableClasses.json');
 
-const DEMO_STUDENT_UNITS = ['ICT302', 'ICT285', 'ICT305', 'ICT333'];
+const DEMO_STUDENT_UNITS = ['ICT283', 'ICT284', 'ICT285', 'ICT365'];
 
 const seedTimetable = async (client) => {
   const { rows } = await client.query('SELECT 1 FROM timetable_classes LIMIT 1');
@@ -13,228 +8,12 @@ const seedTimetable = async (client) => {
 
   await client.query(
     `INSERT INTO timetable_classes (
-       unit_code, title, type, day_of_week, start_time, end_time, time_display, room, building, instructor, attendance_points
+       unit_code, title, type, day_of_week, start_time, end_time, time_display, room, building, attendance_points
      )
-     SELECT unit_code, title, type, day_of_week, start_time, end_time, time_display, room, building, instructor, attendance_points
+     SELECT unit_code, title, type, day_of_week, start_time, end_time, time_display, room, building, attendance_points
        FROM jsonb_populate_recordset(NULL::timetable_classes, $1::jsonb)`,
     [JSON.stringify(timetableClasses)]
   );
-};
-
-const seedDashboardData = async (client) => {
-  const toInt = (value) => Number(value) || 0;
-
-  const [{ count: newsCount }] = (
-    await client.query('SELECT COUNT(*)::INT FROM campus_news')
-  ).rows;
-  if (toInt(newsCount) === 0) {
-    await client.query(
-      `INSERT INTO campus_news (title, summary, body, link, image_url, published_at)
-       VALUES
-         (
-           'Welcome to the New Semester',
-           'Key highlights and reminders for the start of term.',
-           'Classes are back in session with fresh initiatives from student services and clubs. Explore new workshops and mentorship opportunities launching this month.',
-           'https://murdoch.edu.au/news/new-semester',
-           'https://murdoch.edu.au/assets/images/news-semester.jpg',
-           NOW() - INTERVAL '1 day'
-         ),
-         (
-           'Innovation Hub Opens',
-           'A new collaborative makerspace for students.',
-           'The Innovation Hub officially opens this week with prototyping labs, XR pods, and mentoring from industry partners. Drop in for daily tours and demos.',
-           'https://murdoch.edu.au/news/innovation-hub',
-           'https://murdoch.edu.au/assets/images/innovation-hub.jpg',
-           NOW() - INTERVAL '3 days'
-         )`
-    );
-  }
-
-  const [{ count: eventsCount }] = (
-    await client.query('SELECT COUNT(*)::INT FROM campus_events')
-  ).rows;
-  if (toInt(eventsCount) === 0) {
-    await client.query(
-      `INSERT INTO campus_events (title, description, location, start_time, end_time, image_url)
-       VALUES
-         (
-           'Clubs & Societies Expo',
-           'Meet student clubs, explore volunteering opportunities, and sign up for upcoming activities.',
-           'Student Centre Atrium',
-           NOW() + INTERVAL '2 days',
-           NOW() + INTERVAL '2 days' + INTERVAL '3 hours',
-           'https://murdoch.edu.au/assets/images/clubs-expo.jpg'
-         ),
-         (
-           'Career Networking Night',
-           'Connect with alumni mentors and industry partners over light refreshments.',
-           'Boola Katitjin Level 2',
-           NOW() + INTERVAL '1 week',
-           NOW() + INTERVAL '1 week' + INTERVAL '2 hours',
-           'https://murdoch.edu.au/assets/images/career-night.jpg'
-         )`
-    );
-  }
-
-  const [{ count: pollsCount }] = (
-    await client.query('SELECT COUNT(*)::INT FROM polls')
-  ).rows;
-  if (toInt(pollsCount) === 0) {
-    const pollResult = await client.query(
-      `INSERT INTO polls (title, description, expires_at)
-       VALUES ($1, $2, NOW() + INTERVAL '5 days')
-       RETURNING id`,
-      [
-        'Which upcoming initiative excites you most?',
-        'Cast your vote to help us prioritise student-led projects for this semester.'
-      ]
-    );
-    const pollId = pollResult.rows[0]?.id;
-
-    if (pollId) {
-      const optionsResult = await client.query(
-        {
-          text: `INSERT INTO poll_options (poll_id, label)
-                 VALUES
-                   ($1, $2),
-                   ($1, $3),
-                   ($1, $4)
-                 RETURNING id`,
-          values: [
-            pollId,
-            'Campus sustainability challenge',
-            'Mentor matchmaking program',
-            'Weekend adventure excursions'
-          ]
-        }
-      );
-
-      const optionIds = optionsResult.rows.map((row) => row.id).filter(Boolean);
-      if (optionIds.length > 0) {
-        const voteValues = [];
-        optionIds.forEach((optionId, index) => {
-          const votesForOption = index === 0 ? 5 : index === 1 ? 3 : 2;
-          for (let i = 0; i < votesForOption; i += 1) {
-            voteValues.push(optionId);
-          }
-        });
-
-        if (voteValues.length > 0) {
-          const valuesPlaceholders = voteValues
-            .map((_value, index) => `($1, $${index + 2})`)
-            .join(', ');
-          await client.query(
-            {
-              text: `INSERT INTO poll_votes (poll_id, option_id) VALUES ${valuesPlaceholders}`,
-              values: [pollId, ...voteValues]
-            }
-          );
-        }
-      }
-    }
-  }
-
-  const [{ count: spotlightsCount }] = (
-    await client.query('SELECT COUNT(*)::INT FROM student_spotlights')
-  ).rows;
-  if (toInt(spotlightsCount) === 0) {
-    await client.query(
-      `INSERT INTO student_spotlights (
-         student_name,
-         major,
-         class_year,
-         achievements,
-         quote,
-         image_url,
-         featured_at
-       )
-       VALUES
-         (
-           'Aisha Rahman',
-           'Computer Science',
-           'Class of 2025',
-           'Led the design of an accessible campus navigation app adopted by three faculties.',
-           '"Creating inclusive technology starts with listening to lived experiences."',
-           'https://murdoch.edu.au/assets/images/spotlight-aisha.jpg',
-           NOW() - INTERVAL '5 days'
-         ),
-         (
-           'Lucas Nguyen',
-           'Environmental Science',
-           'Class of 2024',
-           'Coordinated a student sustainability audit that reduced lab waste by 30%.',
-           '"Small actions compound into lasting change when we rally together."',
-           'https://murdoch.edu.au/assets/images/spotlight-lucas.jpg',
-           NOW() - INTERVAL '10 days'
-         )`
-    );
-  }
-
-  const [{ count: calendarCount }] = (
-    await client.query('SELECT COUNT(*)::INT FROM calendar_items')
-  ).rows;
-  if (toInt(calendarCount) === 0) {
-    await client.query(
-      `INSERT INTO calendar_items (
-         title,
-         description,
-         start_time,
-         end_time,
-         location,
-         category,
-         link
-       )
-       VALUES
-         (
-           'Leadership Workshop',
-           'Interactive session on facilitation and conflict resolution.',
-           DATE_TRUNC('day', NOW()) + INTERVAL '4 days 14 hours',
-           DATE_TRUNC('day', NOW()) + INTERVAL '4 days 14 hours' + INTERVAL '2 hours',
-           'Hill Lecture Theatre',
-           'Workshop',
-           'https://murdoch.edu.au/events/leadership-workshop'
-         ),
-         (
-           'Semester census date',
-           'Last day to make enrolment changes without academic penalty.',
-           DATE_TRUNC('day', NOW()) + INTERVAL '12 days 9 hours',
-           DATE_TRUNC('day', NOW()) + INTERVAL '12 days 9 hours' + INTERVAL '1 hour',
-           NULL,
-           'Important date',
-           'https://murdoch.edu.au/calendars/sem1-census'
-         )`
-    );
-  }
-
-  const [{ count: userCalendarCount }] = (
-    await client.query('SELECT COUNT(*)::INT FROM user_calendar_items')
-  ).rows;
-
-  if (toInt(userCalendarCount) === 0) {
-    await client.query(
-      `INSERT INTO user_calendar_items (
-         user_id,
-         source_type,
-         source_id,
-         title,
-         date,
-         time,
-         category
-       )
-       SELECT
-         users.id,
-         'orientation',
-         1,
-         'Orientation Week Prep',
-         (NOW() + INTERVAL '7 days')::DATE,
-         TO_CHAR(NOW() + INTERVAL '7 days', 'HH24:MI:SS'),
-         'reminder'
-       FROM users
-       WHERE users.id IS NOT NULL
-       ORDER BY users.id
-       LIMIT 1`
-    );
-  }
 };
 
 const seedMerchandiseData = async (client, { overwrite = false } = {}) => {
@@ -287,8 +66,8 @@ const seedUsersData = async (client, { overwrite = false } = {}) => {
         email: 'admin@murdoch.edu.au',
         personalEmail: 'admin@murdoch.edu.au',
         role: 'Admin',
-        firstName: 'System',
-        lastName: 'Admin',
+        firstName: 'Nadia',
+        lastName: 'Rahman',
         studentId: '50000001',
         phone: '+65 8123 0000',
         passwordHash: adminHash
@@ -298,7 +77,7 @@ const seedUsersData = async (client, { overwrite = false } = {}) => {
         personalEmail: 'staff@murdoch.edu.au',
         role: 'Staff',
         firstName: 'Grace',
-        lastName: 'Vance',
+        lastName: 'Tan',
         studentId: '44821093',
         phone: '+65 8123 0002',
         passwordHash: standardHash
@@ -308,7 +87,7 @@ const seedUsersData = async (client, { overwrite = false } = {}) => {
         personalEmail: 'student.demo@gmail.com',
         role: 'Student',
         firstName: 'Alex',
-        lastName: 'Mercer',
+        lastName: 'Lim',
         studentId: '35465762',
         phone: '+65 1234 5678',
         passwordHash: standardHash
@@ -410,9 +189,9 @@ const seedUsersData = async (client, { overwrite = false } = {}) => {
         await client.query(
           `INSERT INTO user_calendar_items (user_id, source_type, source_id, title, date, time, category)
            VALUES
-             ($1, 'personal', 101, 'Guild General Meeting & Pizza Lunch', CURRENT_DATE + 5, '12:00', 'social'),
-             ($1, 'assignment', 102, 'ICT302 Cloud Architecture Assignment 2 Due', CURRENT_DATE + 9, '23:59', 'academic'),
-             ($1, 'competition', 103, 'Cyber Security CTF Briefing & Team Strategy', CURRENT_DATE + 15, '15:30', 'competition')`,
+             ($1, 'personal', 101, 'Guild general meeting', CURRENT_DATE + 5, '12:00', 'social'),
+             ($1, 'assignment', 102, 'ICT285 assignment 2 due', CURRENT_DATE + 9, '23:59', 'academic'),
+             ($1, 'competition', 103, 'Capture the flag briefing', CURRENT_DATE + 15, '15:30', 'competition')`,
           [sId]
         );
       }
@@ -431,7 +210,7 @@ const seedUsersData = async (client, { overwrite = false } = {}) => {
              purchaser_user_id, purchaser_name, purchaser_email, purchaser_phone,
              pickup_option, status, is_paid, is_fulfilled, subtotal, tax_total, total, notes
            )
-           VALUES ($1, $2, $3, $4, 'Boola Katitjin Level 1 Desk', 'ready_for_pickup', true, false, $5, 0, $5, 'Size L')
+           VALUES ($1, $2, $3, $4, 'Boola Katitjin, Level 1 desk', 'ready_for_pickup', true, false, $5, 0, $5, 'Size L')
            RETURNING id`,
           [sId, `${student.first_name} ${student.last_name}`, student.email, student.phone, prod.price]
         );
@@ -446,112 +225,103 @@ const seedUsersData = async (client, { overwrite = false } = {}) => {
     // 5. Seed published starter community posts if needed
     const starterPosts = [
       {
-        title: 'Looking for teammates for the upcoming CTF Hackathon!',
-        description: 'Hi all! I am a 2nd year Murdoch CS student looking for 2 teammates with React / Python experience for the Cyber Hackathon.',
+        title: 'Anyone need a teammate for the capture the flag?',
+        description: 'Second-year CS, first time doing one of these. I can do a bit of web stuff and Python. Looking for two or three people, we can meet before class to practise.',
         category: 'Academic',
-        tags: ['Hackathon', 'Coding', 'StudyGroup'],
-        upvotes: 38,
+        tags: ['ctf', 'teammates'],
+        upvotes: 18,
         interval: '4 hours',
-        meta: { author_name: 'Alex Chen', author_role: 'Student', author_email: 'student@murdoch.edu.au' }
+        meta: { author_name: 'Wei Jie Ong', author_role: 'Student' }
       },
       {
-        title: 'Advanced Algorithms & Data Structures Study Circle',
-        description: 'Forming an informal weekly revision pod at the library Level 3 study pods every Tuesday evening. We focus on dynamic programming and graph theory problem walkthroughs.',
+        title: 'Tuesday study group for ICT283',
+        description: 'A few of us book a pod on Tuesdays after the lab and work through the tutorial questions. We are on trees and graphs now. Come even if you are behind, most of us are.',
         category: 'Academic',
-        tags: ['Academic', 'ComputerScience', 'StudyGroup'],
+        tags: ['ICT283', 'study group'],
         upvotes: 24,
         interval: '3 days',
-        meta: { author_name: 'Marcus Vance', author_role: 'Student', author_email: 'student@murdoch.edu.au' }
+        meta: { author_name: 'Priya Menon', author_role: 'Student' }
       },
       {
-        title: 'Campus Photography Club Meetup this Friday 4PM',
-        description: 'Bring your cameras or phones! We will be walking around the native bushland tracks to capture golden hour light.',
+        title: 'Photo walk this Friday, 4 pm',
+        description: 'Meet outside the library. We walk the bush track and back, about an hour. Phones are fine, you do not need a proper camera.',
         category: 'General',
-        tags: ['Photography', 'Clubs', 'CampusLife'],
-        upvotes: 28,
+        tags: ['photography'],
+        upvotes: 12,
         interval: '1 day',
-        meta: { author_name: 'Sarah Jenkins', author_role: 'Student', author_email: 'student@murdoch.edu.au' }
+        meta: { author_name: 'Hannah Koh', author_role: 'Student' }
       },
       {
-        title: 'Quiet Study Corners at Boola Katitjin (Level 4 Hidden Gems)',
-        description: 'For anyone struggling to find silent study spaces with power outlets during mid-sem revision, the northern wing of Level 4 has natural timber desks with unobstructed tree canopy views.',
+        title: 'Quiet spots with power points',
+        description: 'Level 4 of Boola Katitjin, the far end past the lifts. There is a row of desks along the window and nobody seems to know about it. Please do not make me regret posting this.',
         category: 'General',
-        tags: ['CampusLife', 'StudySpots', 'BoolaKatitjin'],
+        tags: ['study spots'],
         upvotes: 41,
         interval: '5 days',
-        meta: { author_name: 'Elena Rostova', author_role: 'Student', author_email: 'student@murdoch.edu.au' }
+        meta: { author_name: 'Josh Pereira', author_role: 'Student' }
       },
       {
-        title: 'Annual Guild AGM & Free Woodfired Pizza Social',
-        description: 'Join your elected student representatives at Bush Court! Free artisan pizza, live acoustic performances, club stall signups, and Q&A on upcoming campus amenities and shuttle routes.',
+        title: 'Guild meeting next week, pizza after',
+        description: 'We vote on next year\'s budget and take questions on the shuttle bus. You can turn up just for the questions. Pizza from 1 pm.',
         category: 'Clubs & Guild',
-        tags: ['Guild', 'StudentLife', 'FreeFood', 'BushCourt'],
-        upvotes: 52,
-        interval: '12 hours',
-        meta: { author_name: 'Guild Council', author_role: 'Guild Representative', author_email: 'admin@murdoch.edu.au' }
-      },
-      {
-        title: 'Murdoch Board Games & Tabletop Society - Casual Game Night',
-        description: 'Whether you play Catan, Terraforming Mars, or are brand new to modern tabletop games, drop by Student Hub Commons. Snacks and board game masters provided!',
-        category: 'Clubs & Guild',
-        tags: ['Clubs', 'BoardGames', 'Social'],
-        upvotes: 19,
-        interval: '4 days',
-        meta: { author_name: 'Chloe Tan', author_role: 'Student', author_email: 'student@murdoch.edu.au' }
-      },
-      {
-        title: 'Open Source Robotics & IoT Hardware Workshop',
-        description: 'Hands-on ESP32 microcontroller and sensor interfacing session this Thursday at the Engineering Makerspace. Starter kits provided for registered Murdoch students.',
-        category: 'Tech & Coding',
-        tags: ['Robotics', 'IoT', 'Engineering', 'Coding'],
-        upvotes: 35,
-        interval: '18 hours',
-        meta: { author_name: 'Liam Zhang', author_role: 'Student', author_email: 'student@murdoch.edu.au' }
-      },
-      {
-        title: 'Full-Stack Web Dev Hack Night: Next.js & AI Agent APIs',
-        description: 'Collaborative project build night! Bring your laptop, collaborate on open source GitHub repos, and learn how to integrate streaming LLM endpoints into modern web applications.',
-        category: 'Tech & Coding',
-        tags: ['WebDev', 'React', 'NextJS', 'OpenSource'],
-        upvotes: 47,
-        interval: '6 days',
-        meta: { author_name: 'DevClub Murdoch', author_role: 'Club Lead', author_email: 'demo@murdoch.edu.au' }
-      },
-      {
-        title: 'Murdoch Student Zine & Digital Art Showcase Submissions Open',
-        description: 'Submissions are officially open for Issue #4 of Visions, our student-curated literary and creative art journal. Send in your short prose, photography, digital illustration, or poetry.',
-        category: 'Creative & Arts',
-        tags: ['CreativeArts', 'Zine', 'VisualArt', 'Literature'],
-        upvotes: 29,
-        interval: '2 days',
-        meta: { author_name: 'Aria Montgomery', author_role: 'Student', author_email: 'student@murdoch.edu.au' }
-      },
-      {
-        title: 'Acoustic Jam Sessions & Open Mic on Bush Court Lawn',
-        description: 'Grab your acoustic guitar, cajon, ukulele or just your voice. We set up rugs on the lawn outside the guild building every alternate Thursday lunchtime. All musical styles welcome!',
-        category: 'Creative & Arts',
-        tags: ['Music', 'OpenMic', 'BushCourt', 'CreativeArts'],
+        tags: ['guild', 'free food'],
         upvotes: 33,
+        interval: '12 hours',
+        meta: { author_name: 'Student Guild', author_role: 'Student' }
+      },
+      {
+        title: 'Arduino session on Thursday',
+        description: 'We wire up a light sensor and get it talking to a laptop. Kits are there to borrow, so just bring a laptop with the Arduino software installed.',
+        category: 'Tech & Coding',
+        tags: ['arduino', 'robotics'],
+        upvotes: 15,
+        interval: '18 hours',
+        meta: { author_name: 'Robotics Club', author_role: 'Student' }
+      },
+      {
+        title: 'Web dev night, bring whatever you are stuck on',
+        description: 'No talks this time. Bring your assignment or side project and someone will sit with you. We were there until 9 last week.',
+        category: 'Tech & Coding',
+        tags: ['web dev'],
+        upvotes: 21,
+        interval: '6 days',
+        meta: { author_name: 'Computing Club', author_role: 'Student' }
+      },
+      {
+        title: 'Student magazine wants your photos and short stories',
+        description: 'Up to 1,000 words, or five pictures. We print 200 copies and leave them around campus. Email is on the poster outside the Guild office.',
+        category: 'Creative & Arts',
+        tags: ['magazine', 'writing'],
+        upvotes: 9,
+        interval: '2 days',
+        meta: { author_name: 'Mei Fong', author_role: 'Student' }
+      },
+      {
+        title: 'Open mic at Bush Court, every second Thursday',
+        description: 'Lunchtime, on the grass. We bring a small amp and one guitar people can borrow. Last time someone read out their lab report and it went down well.',
+        category: 'Creative & Arts',
+        tags: ['music'],
+        upvotes: 19,
         interval: '10 days',
-        meta: { author_name: 'Campus Music Collective', author_role: 'Student', author_email: 'student@murdoch.edu.au' }
+        meta: { author_name: 'Music Club', author_role: 'Student' }
       },
       {
-        title: 'Spring Sunset Cinema: Outdoor Movie Night on Library Lawn',
-        description: 'Bring beanbags and blankets! We are screening Interstellar under the stars with complimentary popcorn, warm apple cider, and fairy lights across the library courtyard.',
+        title: 'Trivia night teams',
+        description: 'Tables of five. If you do not have a team, come anyway and we will put you with people. Entry is free, first prize is a bookshop voucher.',
         category: 'Events & Social',
-        tags: ['Events', 'MovieNight', 'CampusSocial', 'Spring2026'],
-        upvotes: 64,
-        interval: '6 hours',
-        meta: { author_name: 'Campus Activities Board', author_role: 'Event Coordinator', author_email: 'staff@murdoch.edu.au' }
-      },
-      {
-        title: 'Inter-Faculty Trivia Night & Board Walkout',
-        description: 'Assemble a team of up to 5 students or join a scratch team on the night. Prizes include campus bookstore gift cards, tech accessories, and guild vouchers. Non-alcoholic and craft refreshments provided.',
-        category: 'Events & Social',
-        tags: ['Trivia', 'SocialEvent', 'Prizes'],
-        upvotes: 22,
+        tags: ['trivia'],
+        upvotes: 14,
         interval: '8 days',
-        meta: { author_name: 'Social Committee', author_role: 'Student', author_email: 'student@murdoch.edu.au' }
+        meta: { author_name: 'Daniel Yeo', author_role: 'Student' }
+      },
+      {
+        title: 'Found: grey water bottle in Computing Lab 1.004',
+        description: 'Has a sticker of a frog on it. Handed in at the Level 1 desk in Boola Katitjin.',
+        category: 'Lost & Found',
+        tags: ['found'],
+        upvotes: 6,
+        interval: '7 hours',
+        meta: { author_name: 'Aisyah Hassan', author_role: 'Student' }
       }
     ];
 
@@ -568,7 +338,7 @@ const seedUsersData = async (client, { overwrite = false } = {}) => {
           `INSERT INTO community_posts (
              title, description, category, tags, upvotes, moderation_status, moderation_score, moderation_meta, created_at, updated_at
            )
-           VALUES ($1, $2, $3, $4, $5, 'publish', 0.03, $6, NOW() - $7::INTERVAL, NOW() - $7::INTERVAL)`,
+           VALUES ($1, $2, $3, $4, $5, 'publish', 0, $6, NOW() - $7::INTERVAL, NOW() - $7::INTERVAL)`,
           [
             post.title,
             post.description,
@@ -585,7 +355,6 @@ const seedUsersData = async (client, { overwrite = false } = {}) => {
 
 module.exports = {
   seedTimetable,
-  seedDashboardData,
   seedMerchandiseData,
   seedUsersData
 };

@@ -635,6 +635,7 @@ router.post('/verify-otp', verifyOtpLimiter, async (req, res) => {
       const ipAddress = getClientIp(req);
       const userAgent = trimOrEmpty(req.headers['user-agent']);
 
+      req.signedInUserId = user.id;
       await logUserLogin({ userId: user.id, ipAddress, userAgent });
 
       const token = jwt.sign(
@@ -827,6 +828,7 @@ router.post('/login', loginLimiter, async (req, res) => {
       return respondWithError(res, 401, 'Invalid email or password.');
     }
 
+    req.signedInUserId = user.id;
     await logUserLogin({ userId: user.id, ipAddress, userAgent });
 
     const token = jwt.sign(

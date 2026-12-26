@@ -4,159 +4,147 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { authApi } from '@/lib/api';
+import { emailEnabled } from '@/lib/features';
+import { homePathFor } from '@/lib/roles';
 import { useAuth } from '@/context/AuthContext';
-import Dialog from '@/components/Dialog';
 import AuthLayout from '@/components/AuthLayout';
 import { Eye, EyeOff } from '@/components/icons';
-import { field, FormField, Notice, primaryButton, secondaryButton, textButton } from '@/components/ui';
+import { divided, field, FormField, muted, Notice, primaryButton, textButton } from '@/components/ui';
 
 const DEMO_PASSWORD = 'Murdoch2025!';
 const DEMO_ACCOUNTS = [
-  { role: 'Admin', email: 'admin@murdoch.edu.au' },
-  { role: 'Staff', email: 'staff@murdoch.edu.au' },
-  { role: 'Student', email: 'student@murdoch.edu.au' },
-  { role: 'Guest', email: 'guest@murdoch.edu.au' },
+  { role: 'Student', email: 'student@murdoch.edu.au', detail: 'Timetable, campus pass, events and the shop' },
+  { role: 'Staff', email: 'staff@murdoch.edu.au', detail: 'Publish events, hand over orders, answer feedback' },
+  { role: 'Admin', email: 'admin@murdoch.edu.au', detail: 'Accounts, moderation and logs' },
+  { role: 'Guest', email: 'guest@murdoch.edu.au', detail: 'What a visitor to the campus sees' },
 ];
 
 export default function LoginPage() {
   const router = useRouter();
   const { login, isAuthenticated, role: currentRole, loading: authLoading, sessionExpired } = useAuth();
 
-  const [role, setRole] = useState('Student');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [signingInAs, setSigningInAs] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
-  const [showDisclaimerModal, setShowDisclaimerModal] = useState(true);
 
   useEffect(() => {
-    if (!authLoading && isAuthenticated) {
-      const normalizedRole = (currentRole || '').toLowerCase();
-      if (normalizedRole.includes('admin')) {
-        router.replace('/admin/dashboard');
-      } else if (normalizedRole.includes('staff')) {
-        router.replace('/staff/dashboard');
-      } else if (normalizedRole.includes('guest') || normalizedRole.includes('visitor')) {
-        router.replace('/guest');
-      } else {
-        router.replace('/dashboard');
-      }
-    }
+    if (!authLoading && isAuthenticated) router.replace(homePathFor(currentRole));
   }, [authLoading, isAuthenticated, currentRole, router]);
 
-  const handleSignIn = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const signIn = async (address: string, secret: string) => {
     setErrorMessage('');
-
-    if (!email.trim()) {
-      setErrorMessage('Please enter your email address.');
-      return;
-    }
-    if (!password) {
-      setErrorMessage('Please enter your password.');
-      return;
-    }
-
-    setLoading(true);
+    setSigningInAs(address);
     try {
-      const result = await authApi.login(email.trim(), password, role);
-      
-      const normalizedRole = (result.user?.role || role).toLowerCase();
-      let redirectTarget = '/dashboard';
-
-      if (normalizedRole.includes('admin')) {
-        redirectTarget = '/admin/dashboard';
-      } else if (normalizedRole.includes('staff')) {
-        redirectTarget = '/staff/dashboard';
-      } else if (normalizedRole.includes('guest') || normalizedRole.includes('visitor')) {
-        redirectTarget = '/guest';
-      }
-
-      login(result.token, result.user, redirectTarget);
-    } catch (err: any) {
-      setErrorMessage(err.message || 'Authentication failed. Please verify your credentials.');
+      const result = await authApi.login(address, secret);
+      login(result.token, result.user, homePathFor(result.user.role));
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : 'You could not be signed in. Please try again.');
     } finally {
-      setLoading(false);
+      setSigningInAs('');
     }
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    signIn(email.trim(), password);
   };
 
   if (!authLoading && isAuthenticated) {
     return null;
   }
 
+  const busy = signingInAs !== '';
+
   return (
-    <>
-      <AuthLayout title="Sign in" intro="Use your university email and password.">
-        {!errorMessage && sessionExpired && (
-          <p role="status" className="mb-5 p-4 rounded-md border border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-200 text-base">
-            Your session has ended. Please sign in again.
-          </p>
-        )}
-        {errorMessage && (
-          <div className="mb-5">
-            <Notice notice={{ type: 'error', text: errorMessage }} />
-          </div>
-        )}
+    <AuthLayout
+      title="Sign in"
+      intro="This is a student project, not an official Murdoch University service. Pick a demo account to look around."
+    >
+      {!errorMessage && sessionExpired && (
+        <p role="status" className="mb-5 p-4 rounded-md border border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-200 text-base">
+          Your session has ended. Please sign in again.
+        </p>
+      )}
+      <div className="mb-5 empty:hidden">
+        <Notice notice={errorMessage ? { type: 'error', text: errorMessage } : null} />
+      </div>
 
-        <form onSubmit={handleSignIn} className="space-y-5">
-          <div>
-            <label htmlFor="sign-in-role" className="block mb-1.5 text-base font-semibold">
-              I am a
+      <ul aria-label="Demo accounts" className={`border-y border-neutral-300 dark:border-neutral-700 ${divided}`}>
+        {DEMO_ACCOUNTS.map((account) => (
+          <li key={account.role}>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => signIn(account.email, DEMO_PASSWORD)}
+              className="group w-full py-3 flex items-center justify-between gap-6 text-left disabled:opacity-60 disabled:cursor-default cursor-pointer"
+            >
+              <span>
+                <span className="block text-base font-semibold underline-offset-4 group-hover:underline">{account.role}</span>
+                <span className={`block text-sm ${muted}`}>{account.detail}</span>
+              </span>
+              <span className="shrink-0 text-sm font-semibold underline underline-offset-4 group-hover:text-[#E12744]">
+                {signingInAs === account.email ? 'Signing in...' : 'Open'}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <p role="status" className={`mt-3 min-h-5 text-sm ${muted}`}>
+        {busy && 'The first sign-in after a quiet spell can take up to a minute while the server starts.'}
+      </p>
+
+      <h2 className="mt-6 mb-4 text-xl font-bold">Use your own account</h2>
+      <form onSubmit={handleSubmit} className="space-y-5">
+        <FormField
+          id="sign-in-email"
+          label="Email address"
+          type="email"
+          required
+          autoComplete="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+
+        <div>
+          <div className="mb-1.5 flex items-baseline justify-between gap-4">
+            <label htmlFor="sign-in-password" className="text-base font-semibold">
+              Password
             </label>
-            <select id="sign-in-role" value={role} onChange={(e) => setRole(e.target.value)} className={`w-full ${field}`}>
-              <option value="Student">Student</option>
-              <option value="Staff">Staff member</option>
-              <option value="Admin">Administrator</option>
-              <option value="Guest">Visitor</option>
-            </select>
-          </div>
-
-          <FormField
-            id="sign-in-email"
-            label="Email address"
-            type="email"
-            required
-            autoComplete="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
-
-          <div>
-            <div className="mb-1.5 flex items-baseline justify-between gap-4">
-              <label htmlFor="sign-in-password" className="text-base font-semibold">
-                Password
-              </label>
+            {emailEnabled && (
               <Link href="/forgot-password" className={textButton}>
                 Forgot password
               </Link>
-            </div>
-            <div className="relative">
-              <input
-                id="sign-in-password"
-                type={showPassword ? 'text' : 'password'}
-                required
-                autoComplete="current-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className={`w-full pr-11 ${field}`}
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute inset-y-0 right-0 px-3 cursor-pointer"
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
-              >
-                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-              </button>
-            </div>
+            )}
           </div>
+          <div className="relative">
+            <input
+              id="sign-in-password"
+              type={showPassword ? 'text' : 'password'}
+              required
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className={`w-full pr-11 ${field}`}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className="absolute inset-y-0 right-0 px-3 cursor-pointer"
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+            >
+              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+            </button>
+          </div>
+        </div>
 
-          <button type="submit" disabled={loading} className={`w-full py-2.5 ${primaryButton}`}>
-            {loading ? 'Signing in...' : 'Sign in'}
-          </button>
-        </form>
+        <button type="submit" disabled={busy} className={`w-full py-2.5 ${primaryButton}`}>
+          {busy && signingInAs === email.trim() ? 'Signing in...' : 'Sign in'}
+        </button>
+      </form>
 
+      {emailEnabled && (
         <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2">
           <Link href="/register" className={textButton}>
             Create an account
@@ -165,40 +153,7 @@ export default function LoginPage() {
             Email me a code instead
           </Link>
         </div>
-
-        <div className="mt-8 pt-6 border-t border-neutral-300 dark:border-neutral-700">
-          <p className="mb-3 text-base font-semibold">Try a demo account</p>
-          <div className="flex flex-wrap gap-2">
-            {DEMO_ACCOUNTS.map((account) => (
-              <button
-                key={account.role}
-                type="button"
-                title={`Fill ${account.role} demo credentials`}
-                onClick={() => {
-                  setRole(account.role);
-                  setEmail(account.email);
-                  setPassword(DEMO_PASSWORD);
-                }}
-                className={secondaryButton}
-              >
-                {account.role}
-              </button>
-            ))}
-          </div>
-        </div>
-      </AuthLayout>
-
-      {showDisclaimerModal && !sessionExpired && (
-        <Dialog title="This is a student project" onClose={() => setShowDisclaimerModal(false)} size="max-w-md">
-          <p className="text-base">
-            It was made for coursework at Murdoch University and is not an official university service. It is still being
-            worked on.
-          </p>
-          <button type="button" autoFocus onClick={() => setShowDisclaimerModal(false)} className={`mt-5 ${primaryButton}`}>
-            Continue
-          </button>
-        </Dialog>
       )}
-    </>
+    </AuthLayout>
   );
 }

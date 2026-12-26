@@ -9,12 +9,10 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import CartDrawer from '@/components/CartDrawer';
 import ConsentBanner from '@/components/ConsentBanner';
-import FaqWidget from '@/components/FaqWidget';
 
 const archivo = Archivo({ subsets: ['latin'], display: 'swap', variable: '--font-archivo' });
 
 export const metadata: Metadata = {
-  title: 'Murdoch University - Student & Campus Portal',
   description: 'Student project portal for Murdoch University timetables, events, merchandise and campus life.',
 };
 
@@ -59,7 +57,6 @@ export default function RootLayout({
                 <Footer />
                 <CartDrawer />
                 <ConsentBanner />
-                <FaqWidget />
               </ConsentProvider>
             </CartProvider>
           </AuthProvider>

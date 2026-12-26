@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
+import { homePathFor } from '@/lib/roles';
 import { useCart } from '@/context/CartContext';
 import { LogOut, Menu, ShoppingBag, X } from '@/components/icons';
 
@@ -36,15 +37,7 @@ export default function Navbar() {
   const isGuest = isAuthenticated && (normalizedRole.includes('guest') || normalizedRole.includes('visitor'));
   const isStudent = isAuthenticated && !isStaff && !isGuest;
 
-  const homeHref = !isAuthenticated
-    ? '/'
-    : isStaff
-    ? isAdmin
-      ? '/admin/dashboard'
-      : '/staff/dashboard'
-    : isGuest
-    ? '/guest'
-    : '/dashboard';
+  const homeHref = isAuthenticated ? homePathFor(role) : '/';
 
   const guestLinks = [
     { href: '/guest', label: 'Visitor home' },
@@ -60,7 +53,7 @@ export default function Navbar() {
     { href: '/qr', label: 'Campus pass' },
   ];
   const staffLinks = [
-    { href: '/staff/dashboard', label: 'Staff' },
+    { href: '/staff/dashboard', label: 'Feedback and events' },
     { href: '/staff/merchandise', label: 'Stock and orders' },
     { href: '/admin/moderation', label: 'Moderation' },
     { href: '/admin/analysis', label: 'Polls' },
@@ -68,7 +61,7 @@ export default function Navbar() {
     { href: '/qr', label: 'Codes and passes' },
   ];
   const adminLinks = [
-    { href: '/admin/dashboard', label: 'Admin' },
+    { href: '/admin/dashboard', label: 'Overview' },
     { href: '/admin/roles', label: 'Accounts' },
     { href: '/admin/logs', label: 'Logs' },
   ];
@@ -104,7 +97,7 @@ export default function Navbar() {
               type="button"
               onClick={() => setIsCartOpen(true)}
               className="relative p-2 hover:text-[#E12744] cursor-pointer"
-              title="View Shopping Cart"
+              title="Cart"
               aria-label={`Cart, ${totalCount} ${totalCount === 1 ? 'item' : 'items'}`}
             >
               <ShoppingBag size={20} />
@@ -120,8 +113,8 @@ export default function Navbar() {
             <button
               type="button"
               onClick={() => setShowUserSettings(true)}
-              title="Open user information and settings"
-              aria-label="Open user information and settings"
+              title="Your account"
+              aria-label={`Your account, ${accountName}`}
               className="px-2 py-2 text-sm font-medium max-w-28 truncate hover:text-[#E12744] cursor-pointer"
             >
               {accountName}

@@ -1,5 +1,5 @@
 import React from 'react';
-import { muted } from '@/components/ui';
+import { muted, PageTitle } from '@/components/ui';
 
 interface AuthLayoutProps {
   title: string;
@@ -18,6 +18,7 @@ export default function AuthLayout({ title, intro, children }: AuthLayoutProps) 
       </div>
       <div className="px-6 py-10 lg:p-14 flex flex-col justify-center">
         <div className="w-full max-w-md">
+          <PageTitle>{title}</PageTitle>
           <h1 className="text-3xl font-bold">{title}</h1>
           <p className={`mt-2 mb-7 text-base ${muted}`}>{intro}</p>
           {children}

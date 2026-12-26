@@ -21,7 +21,7 @@ const auditMiddleware = (req, res, next) => {
   const startTime = Date.now();
 
   res.on('finish', () => {
-    const actor = readUserIdFromRequest(req);
+    const actor = req.signedInUserId ?? readUserIdFromRequest(req);
     logStream.write(
       `${formatLogTimestamp()} [${req.method}] ${req.originalUrl.split('?')[0]} by ${actor ? `user ${actor}` : 'anonymous'} ` +
         `from ${req.ip} Status: ${res.statusCode}, Duration: ${Date.now() - startTime}ms\n`

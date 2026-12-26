@@ -6,7 +6,8 @@
 const { Pool } = require('pg');
 const { createPoolConfig } = require('../config/pool');
 const { applySchema } = require('./schema');
-const { seedDashboardData, seedMerchandiseData, seedTimetable, seedUsersData } = require('./seeds');
+const { insertDemoContent } = require('./demoContent');
+const { seedMerchandiseData, seedTimetable, seedUsersData } = require('./seeds');
 
 const poolConfig = createPoolConfig();
 
@@ -52,8 +53,8 @@ const ensureDatabase = async () => {
     try {
       await applySchema(client);
       await seedMerchandiseData(client);
+      await insertDemoContent(client);
       await seedUsersData(client);
-      await seedDashboardData(client);
       await seedTimetable(client);
     } finally {
       client.release();

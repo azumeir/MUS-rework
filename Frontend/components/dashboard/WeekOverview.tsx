@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { formatClock, formatDay } from '@/lib/dateUtils';
 import { toIsoDate } from '@/lib/classSessions';
+import { PageTitle } from '@/components/ui';
 import { CalendarEntry } from './CampusCalendar';
 
 interface WeekOverviewProps {
@@ -64,6 +65,7 @@ export default function WeekOverview({
 
   return (
     <>
+      <PageTitle>Dashboard</PageTitle>
       <section aria-labelledby="next-class-heading" className="bg-[#E12744] dark:bg-[#8B2140] text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-9 flex flex-col lg:flex-row lg:items-end justify-between gap-8">
           <div className="max-w-3xl">

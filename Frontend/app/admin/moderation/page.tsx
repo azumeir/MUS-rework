@@ -2,12 +2,10 @@
 
 import React, { useState, useEffect } from 'react';
 import RoleGuard from '@/components/RoleGuard';
-import { useAuth } from '@/context/AuthContext';
 import { dashboardApi, adminApi } from '@/lib/api';
 import { formatPostDate } from '@/lib/dateUtils';
 import { CommunityPost } from '@/lib/types';
-import Dialog from '@/components/Dialog';
-import { divided, LoadError, muted, Notice, NoticeMessage, page, PageHeader, primaryButton, secondaryButton, Tabs, textButton } from '@/components/ui';
+import { divided, LoadError, muted, Notice, NoticeMessage, page, PageHeader, Tabs, textButton } from '@/components/ui';
 
 const TABS = [
   { id: 'flagged', label: 'Needs review' },
@@ -36,31 +34,6 @@ export default function ModerationPage() {
   const [actionNotice, setActionNotice] = useState<NoticeMessage | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
-  const { role } = useAuth();
-  const isAdmin = /admin/i.test(role || '');
-  const [showResetModal, setShowResetModal] = useState(false);
-  const [isResetting, setIsResetting] = useState(false);
-
-  const handleConfirmReset = async () => {
-    setShowResetModal(false);
-    try {
-      setIsResetting(true);
-      const res = await adminApi.resetSandbox();
-      setActionNotice({
-        type: 'success',
-        text: res.message || 'The demo data was reset.',
-      });
-      await loadModerationQueue();
-    } catch (err: any) {
-      setActionNotice({
-        type: 'error',
-        text: err.message || 'The demo data was not reset.',
-      });
-    } finally {
-      setIsResetting(false);
-    }
-  };
-
   useEffect(() => {
     loadModerationQueue();
   }, []);
@@ -103,16 +76,7 @@ export default function ModerationPage() {
   return (
     <RoleGuard allowedRoles={['Staff', 'Admin', 'Master Admin']}>
       <div className={page}>
-        <PageHeader
-          title="Moderation"
-          intro="Posts that look abusive wait here until you decide."
-        >
-          {isAdmin && (
-            <button type="button" onClick={() => setShowResetModal(true)} disabled={isResetting} className={secondaryButton}>
-              {isResetting ? 'Resetting...' : 'Reset demo data'}
-            </button>
-          )}
-        </PageHeader>
+        <PageHeader title="Moderation" intro="Posts that look abusive wait here until you decide." />
 
         <div className="mt-6 empty:hidden">
           <Notice notice={actionNotice} onDismiss={() => setActionNotice(null)} />
@@ -141,7 +105,7 @@ export default function ModerationPage() {
                   <p className={`text-sm ${muted}`}>
                     {post.author_name}, {formatPostDate(post.created_at)}, in {post.category},{' '}
                     {STATUS_LABELS[post.moderation_status as PostStatus] || post.moderation_status}
-                    {post.moderation_score != null && `, ${percent}% likely to be abusive`}
+                    {percent >= 50 && `, ${percent}% likely to be abusive`}
                   </p>
                   <p className="mt-2 max-w-3xl text-base whitespace-pre-wrap break-words">{post.description}</p>
                   <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
@@ -160,23 +124,6 @@ export default function ModerationPage() {
           </ul>
         )}
 
-        {showResetModal && (
-          <Dialog title="Reset the demo data?" onClose={() => setShowResetModal(false)} size="max-w-md">
-            <p className="text-base">
-              This deletes every account that is not a demo account, along with all orders, bookings and feedback. Posts,
-              events, polls, competitions and the shop go back to how they started. The Admin, Staff, Student and Guest demo
-              accounts stay. It cannot be undone.
-            </p>
-            <div className="mt-5 flex justify-end gap-3">
-              <button type="button" onClick={() => setShowResetModal(false)} className={secondaryButton}>
-                Cancel
-              </button>
-              <button type="button" onClick={handleConfirmReset} className={primaryButton}>
-                Reset demo data
-              </button>
-            </div>
-          </Dialog>
-        )}
       </div>
     </RoleGuard>
   );

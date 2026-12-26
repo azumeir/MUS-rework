@@ -12,6 +12,10 @@ export const textButton =
 export const field =
   'px-3 py-2 rounded-md border border-neutral-400 dark:border-neutral-500 bg-white dark:bg-neutral-900 text-base';
 
+export function PageTitle({ children }: { children: string }) {
+  return <title>{`${children} - MUSEngage`}</title>;
+}
+
 interface PageHeaderProps {
   title: string;
   intro?: React.ReactNode;
@@ -21,6 +25,7 @@ interface PageHeaderProps {
 export function PageHeader({ title, intro, children }: PageHeaderProps) {
   return (
     <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <PageTitle>{title}</PageTitle>
       <div>
         <h1 className="text-3xl font-bold">{title}</h1>
         {intro && <p className={`mt-2 max-w-2xl text-base ${muted}`}>{intro}</p>}

@@ -15,7 +15,6 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./schema.sql:/docker-entrypoint-initdb.d/01_schema.sql
-      - ./seed.sql:/docker-entrypoint-initdb.d/02_seed.sql
 
   pgadmin:
     image: dpage/pgadmin4:latest

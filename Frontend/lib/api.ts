@@ -13,7 +13,7 @@ export const apiClient = axios.create({
     'Content-Type': 'application/json',
   },
   withCredentials: true,
-  timeout: 15000,
+  timeout: 90000,
 });
 
 apiClient.interceptors.request.use((config) => {
@@ -45,8 +45,8 @@ apiClient.interceptors.response.use(
    AUTHENTICATION API
 ============================================================ */
 export const authApi = {
-  login: async (email: string, password?: string, role?: string) => {
-    const response = await apiClient.post('/auth/login', { email, password, role });
+  login: async (email: string, password: string) => {
+    const response = await apiClient.post('/auth/login', { email, password });
     return response.data;
   },
   register: async (payload: {
@@ -121,10 +121,6 @@ export const dashboardApi = {
   saveInterests: async (interests: string[]) => {
     const response = await apiClient.post('/reco/interests', { interests });
     return response.data;
-  },
-  getAiStatus: async (): Promise<boolean> => {
-    const response = await apiClient.get('/reco/status');
-    return Boolean(response.data?.online);
   },
 };
 
@@ -476,7 +472,7 @@ export const studyPodsApi = {
    CONSENT & PRIVACY PREFERENCES API
 ============================================================ */
 export const consentApi = {
-  get: async (): Promise<{ success: boolean; preferences: ConsentPreferences }> => {
+  get: async (): Promise<{ success: boolean; preferences: ConsentPreferences | null }> => {
     const response = await apiClient.get('/consent');
     return response.data;
   },

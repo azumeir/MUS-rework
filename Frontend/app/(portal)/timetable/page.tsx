@@ -9,6 +9,7 @@ import UnitPicker from '@/components/timetable/UnitPicker';
 import { useAuth } from '@/context/AuthContext';
 import { timetableApi } from '@/lib/api';
 import { ClassSession, nextClassDate } from '@/lib/classSessions';
+import { formatClassTime } from '@/lib/dateUtils';
 
 const EXPORT_WEEKS = 12;
 
@@ -44,7 +45,7 @@ const generateIcsCalendar = (sessions: ClassSession[]): string => {
     const uid = `${s.id}-${sessionDate.replace(/-/g, '')}@murdoch.edu.au`;
     const cleanLocation = `${s.room}, ${s.building}, Murdoch University`.replace(/,/g, '\\,');
     const cleanSummary = `${s.code}: ${s.name} (${s.type})`.replace(/,/g, '\\,');
-    const cleanDesc = `Unit: ${s.code}\\nClass: ${s.name}\\nType: ${s.type}\\nInstructor: ${s.instructor}\\nAttendance: ${s.attendancePoints} Points`;
+    const cleanDesc = `Unit: ${s.code}\\nClass: ${s.name}\\nType: ${s.type}${s.instructor ? `\\nInstructor: ${s.instructor}` : ''}\\nAttendance: ${s.attendancePoints} Points`;
 
     lines.push(
       'BEGIN:VEVENT',
@@ -144,7 +145,7 @@ export default function TimetablePage() {
   return (
     <RoleGuard allowedRoles={['Student', 'Staff', 'Admin', 'Master Admin']}>
       <div className={`${page} space-y-8`}>
-        <PageHeader title="Timetable">
+        <PageHeader title="Timetable" intro={isStaff ? undefined : 'Check in during class to earn points. A button appears here when your lecturer opens it.'}>
           {!isStaff && (
             <button
               type="button"
@@ -196,7 +197,7 @@ export default function TimetablePage() {
                   const isCheckedIn = checkedInIds.has(session.id);
                   return (
                     <li key={session.id} className="py-4 sm:grid sm:grid-cols-[11rem_1fr_auto] sm:gap-6">
-                      <p className="text-base font-semibold">{session.time}</p>
+                      <p className="text-base font-semibold">{formatClassTime(session.time)}</p>
                       <div className="mt-1 sm:mt-0 min-w-0">
                         <h3 className="text-base font-semibold break-words">
                           {session.code}: {session.name}
@@ -204,25 +205,33 @@ export default function TimetablePage() {
                         <p className={`text-base ${muted}`}>
                           {session.type}, {session.room}, {session.building}
                         </p>
-                        <p className={`text-sm ${muted}`}>{session.instructor}</p>
+                        {session.instructor && <p className={`text-sm ${muted}`}>{session.instructor}</p>}
                       </div>
                       <div className="mt-3 sm:mt-0 flex sm:flex-col items-center sm:items-end gap-3 sm:gap-2">
-                        <button type="button" onClick={() => setActiveClassId(session.id)} className={secondaryButton}>
-                          {isStaff ? 'Manage check-in' : 'Check in'}
-                        </button>
-                        <span
-                          className={`text-sm ${
-                            isCheckedIn || session.checkInOpen
-                              ? 'font-semibold text-emerald-800 dark:text-emerald-300'
-                              : muted
-                          }`}
-                        >
-                          {isCheckedIn
-                            ? 'Checked in today'
-                            : session.checkInOpen
-                            ? `Open now, ${session.attendancePoints} points`
-                            : 'Check-in closed'}
-                        </span>
+                        {(isStaff || (session.checkInOpen && !isCheckedIn)) && (
+                          <button
+                            type="button"
+                            onClick={() => setActiveClassId(session.id)}
+                            className={isStaff ? secondaryButton : primaryButton}
+                          >
+                            {isStaff ? 'Manage check-in' : 'Check in'}
+                          </button>
+                        )}
+                        {(isStaff || isCheckedIn || session.checkInOpen) && (
+                          <span
+                            className={`text-sm ${
+                              isCheckedIn || session.checkInOpen
+                                ? 'font-semibold text-emerald-800 dark:text-emerald-300'
+                                : muted
+                            }`}
+                          >
+                            {isCheckedIn
+                              ? 'Checked in today'
+                              : session.checkInOpen
+                              ? `Open now, ${session.attendancePoints} points`
+                              : 'Closed'}
+                          </span>
+                        )}
                       </div>
                     </li>
                   );

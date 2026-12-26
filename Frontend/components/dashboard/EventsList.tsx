@@ -12,7 +12,7 @@ interface EventsListProps {
 
 const placesText = (event: EventItem) => {
   const going = event.rsvp_count ?? 0;
-  if (!event.capacity) return `${going} going`;
+  if (!event.capacity) return going ? `${going} going` : '';
   const left = Math.max(event.capacity - going, 0);
   return left === 0 ? 'Full' : `${left} of ${event.capacity} places left`;
 };

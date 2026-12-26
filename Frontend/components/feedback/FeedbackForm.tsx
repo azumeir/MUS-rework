@@ -81,7 +81,7 @@ export default function FeedbackForm({
       )}
 
       <fieldset>
-        <legend className={labelClass}>How would you rate it?</legend>
+        <legend className={labelClass}>How would you rate it? Optional</legend>
         <div className="flex items-center gap-1" onMouseLeave={() => onHoverRatingChange(0)}>
           {RATINGS.map((label, index) => {
             const value = index + 1;
@@ -92,7 +92,7 @@ export default function FeedbackForm({
                 aria-label={`${value} out of 5, ${label}`}
                 aria-pressed={rating === value}
                 onMouseEnter={() => onHoverRatingChange(value)}
-                onClick={() => onRatingChange(value)}
+                onClick={() => onRatingChange(rating === value ? 0 : value)}
                 className="p-1 cursor-pointer"
               >
                 <Star

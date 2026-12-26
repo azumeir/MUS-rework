@@ -8,11 +8,12 @@ const rateLimit = require('express-rate-limit');
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 10,
+  skipSuccessfulRequests: true,
   standardHeaders: true,
   legacyHeaders: false,
   message: {
     success: false,
-    message: 'Too many login attempts from this network. Please wait 15 minutes before trying again.'
+    message: 'Too many wrong passwords from this network. Please wait 15 minutes before trying again.'
   }
 });
 
@@ -66,7 +67,8 @@ const limiter = rateLimit({
   max: 200,
   standardHeaders: true,
   legacyHeaders: false,
-  message: { success: false, message: 'Too many requests. Please slow down.' }
+  message: { success: false, message: 'Too many requests. Please slow down.' },
+  skip: (req) => req.method === 'GET'
 });
 
 module.exports = {

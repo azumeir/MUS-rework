@@ -7,7 +7,7 @@ export interface ClassSession {
   time: string;
   room: string;
   building: string;
-  instructor: string;
+  instructor: string | null;
   attendancePoints: number;
   checkInOpen: boolean;
   checkInExpiresAt: string | null;

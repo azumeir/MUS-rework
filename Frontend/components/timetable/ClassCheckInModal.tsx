@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Dialog from '@/components/Dialog';
 import { FormField, muted, Notice, NoticeMessage, primaryButton, textButton } from '@/components/ui';
-import { formatDay } from '@/lib/dateUtils';
+import { formatClassTime, formatDay } from '@/lib/dateUtils';
 import { timetableApi } from '@/lib/api';
 import { ClassSession, classQrValue, nextClassDate } from '@/lib/classSessions';
 
@@ -71,7 +71,7 @@ export default function ClassCheckInModal({ session, isStaff, isCheckedIn, onClo
   return (
     <Dialog
       title={`${session.code} check-in`}
-      intro={`${session.name}, ${session.type.toLowerCase()}. ${session.day} ${session.time}, ${session.room}, ${session.building}, with ${session.instructor}.`}
+      intro={`${session.name}, ${session.type.toLowerCase()}. ${session.day} ${formatClassTime(session.time)}, ${session.room}, ${session.building}.`}
       onClose={onClose}
     >
       <div className="space-y-5 text-base">

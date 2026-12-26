@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { LoadError, muted, primaryButton, secondaryButton } from '@/components/ui';
+import { formatClassTime } from '@/lib/dateUtils';
 import { timetableApi } from '@/lib/api';
 import { TimetableUnit } from '@/lib/classSessions';
 
@@ -79,7 +80,7 @@ export default function UnitPicker({ onChanged }: UnitPickerProps) {
                 <p className="text-base font-semibold break-words">
                   {unit.code}: {unit.name}
                 </p>
-                <p className={`text-sm ${muted}`}>{unit.sessions.join(', ')}</p>
+                <p className={`text-sm ${muted}`}>{unit.sessions.map(formatClassTime).join(' and ')}</p>
               </div>
               <button
                 type="button"

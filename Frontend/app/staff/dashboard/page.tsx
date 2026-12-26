@@ -247,7 +247,7 @@ export default function StaffDashboardPage() {
   return (
     <RoleGuard allowedRoles={['Staff', 'Admin', 'Master Admin']}>
       <div className={page}>
-        <PageHeader title="Staff">
+        <PageHeader title="Feedback and events">
           <button type="button" onClick={() => setShowEventModal(true)} className={secondaryButton}>
             New event
           </button>

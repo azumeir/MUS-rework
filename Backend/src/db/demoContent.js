@@ -1,106 +1,118 @@
 const EVENTS = [
   {
-    type: 'Campus Event',
-    title: 'Murdoch AI & Innovation Expo',
-    daysAhead: 12,
-    venue: 'Nexus Theatre & ECL Atrium',
-    description: 'Experience student robotics showcases, autonomous agent demonstrations, and industry keynote speakers.',
-    imageUrl: '/assets/logo.png'
-  },
-  {
     type: 'Social Event',
-    title: 'Student Guild Spring Carnival',
-    daysAhead: 20,
-    venue: 'Bush Court Lawn',
-    description: 'Live music performances, club food stalls, carnival games, and free university merchandise giveaways.',
-    imageUrl: '/assets/crest.png'
+    title: 'Clubs and societies fair',
+    daysAhead: 4,
+    startTime: '11:00',
+    capacity: null,
+    venue: 'Bush Court',
+    description: 'Around 30 clubs will have a table. Sign up on the day, most are free to join.'
   },
   {
-    type: 'Competition',
-    title: 'Cyber Security Hackathon Finals',
-    daysAhead: 30,
-    venue: 'Library Tech Lab B',
-    description: 'Top student teams compete to resolve red-team vulnerability simulations for $3,000 in grand prizes.',
-    imageUrl: '/assets/trophy.png'
+    type: 'Campus Event',
+    title: 'Resume and interview workshop',
+    daysAhead: 9,
+    startTime: '14:00',
+    capacity: 40,
+    venue: 'Boola Katitjin, Room 2.012',
+    description: 'Bring a printed copy of your resume. The careers team will go through it with you one to one.'
+  },
+  {
+    type: 'Campus Event',
+    title: 'Student project showcase',
+    daysAhead: 16,
+    startTime: '17:30',
+    capacity: 120,
+    venue: 'Nexus Theatre foyer',
+    description: 'Final-year IT and engineering students show what they built this year. Drinks and snacks from 5 pm.'
   }
 ];
 
 const COMPETITIONS = [
   {
-    title: 'Cyber Security Capture The Flag (CTF)',
-    hosts: ['Murdoch Computing Guild'],
-    reward: '500 Points + Certificate',
+    title: 'Beginner capture the flag',
+    hosts: ['Computing Club'],
+    reward: '500 points',
     points: 500,
-    venue: 'Boola Katitjin Room 3.001 / Discord',
+    venue: 'Boola Katitjin, Room 3.001',
     maxParticipants: 100,
     daysAhead: 25,
-    description: 'Team-based ethical hacking, forensics, cryptography, and binary analysis competition.'
+    description: 'Teams of up to four solve web, forensics and crypto puzzles over one afternoon. No experience needed.'
   },
   {
-    title: 'Campus Wildlife & Flora Photography Award',
-    hosts: ['Murdoch Creative Arts', 'Student Life Team'],
-    reward: '250 Points + Guild Voucher',
+    title: 'Campus wildlife photo competition',
+    hosts: ['Photography Club', 'Student Life'],
+    reward: '250 points',
     points: 250,
-    venue: 'Bush Court & Native Trails',
+    venue: 'Anywhere on campus',
     maxParticipants: 50,
     daysAhead: 30,
-    description: 'Submit your best native flora and fauna photos captured across the Murdoch South Street campus.'
+    description: 'Send in up to three photos of animals or plants taken on campus. Phone photos are fine.'
   },
   {
-    title: 'Robotics Autonomous Rover Showcase',
-    hosts: ['Engineering Guild', 'Robotics Club'],
-    reward: '450 Points + Trophy',
+    title: 'Line-following robot race',
+    hosts: ['Robotics Club'],
+    reward: '450 points',
     points: 450,
-    venue: 'Bldg 240 Robotics Lab',
+    venue: 'Building 240, Robotics Lab',
     maxParticipants: 60,
     daysAhead: 35,
-    description: 'Design and code autonomous rovers for lunar terrain traversal.'
+    description: 'Build a robot from the club kit and race it around the track. Fastest of three laps wins.'
   }
 ];
 
 const POLLS = [
   {
-    title: 'What should be the theme for the next Murdoch Week?',
-    description: 'Cast your vote to help the Student Guild finalize the campus festival theme.',
+    title: 'Which film should we show at the next movie night?',
+    description: 'The one with the most votes gets shown.',
     daysOpen: 14,
-    options: ['Retro 90s Cyber Arcade', 'Eco Sustainability & Green Tech', 'Interstellar Space Odyssey']
+    options: [
+      { label: 'Spirited Away', votes: 14 },
+      { label: 'The Martian', votes: 9 },
+      { label: 'Paddington 2', votes: 11 }
+    ]
   },
   {
-    title: 'Preferred quiet study hours extension during exam periods',
-    description: 'Library facility management proposal for 24/7 quiet zone operations.',
+    title: 'How late should the library stay open before exams?',
+    description: 'The Guild will pass the result on to the library.',
     daysOpen: 7,
-    options: ['24/7 Level 3 Access', 'Extend to 2:00 AM Only']
+    options: [
+      { label: 'Midnight', votes: 6 },
+      { label: '2 am', votes: 8 },
+      { label: 'All night', votes: 17 }
+    ]
   }
 ];
 
 const NEWS = [
   {
-    title: 'Welcome to the New Academic Semester',
-    summary: 'Key highlights and campus initiatives launching this month.',
-    body: 'Classes are back in session with fresh initiatives from student guild and clubs. Check out the innovation labs in Boola Katitjin.'
+    daysAgo: 1,
+    title: 'Level 3 study pods closed on Thursday morning',
+    summary: 'The pods on Level 3 of Boola Katitjin are closed from 8 am to noon for cleaning.',
+    body: 'The study pods on Level 3 of Boola Katitjin are closed from 8 am to noon on Thursday for cleaning. Pods in the other buildings can be booked as usual.'
   },
   {
-    title: 'Innovation Hub Makerspace Opens',
-    summary: 'A state-of-the-art collaborative space for engineering and design.',
-    body: 'Prototyping equipment, 3D printers, and XR headsets are now available for all registered Murdoch students.'
+    daysAgo: 4,
+    title: '3D printers open to all students',
+    summary: 'You no longer need to be enrolled in an engineering unit to use them.',
+    body: 'The 3D printers in the makerspace are now open to every student. You need to do a 20 minute safety induction first. Ask at the makerspace desk for the next one.'
   }
 ];
 
-const SPOTLIGHT = {
-  name: 'Elena Rostova',
-  major: 'Computer Science & AI',
-  classYear: '3rd Year',
-  achievements: 'Winner of WA Autonomous Drone Challenge, Student Mentor',
-  quote: 'Pushing the boundaries of intelligent systems right here in Western Australia.',
-  imageUrl: '/assets/star.png'
-};
+const CALENDAR_ITEMS = [
+  { title: 'Library tour', daysAhead: 3, time: '10:00', location: 'Library entrance', category: 'Campus' },
+  { title: 'Last day to change units', daysAhead: 12, time: '17:00', location: null, category: 'Important date' }
+];
 
 const insertDemoContent = async (client) => {
+  const { rows: existing } = await client.query('SELECT 1 FROM campus_news LIMIT 1');
+  if (existing.length > 0) return;
+
   for (const event of EVENTS) {
     await client.query(
-      `INSERT INTO events (type, title, date, venue, description, image_url)
-       VALUES ($1, $2, CURRENT_DATE + $3::INT, $4, $5, $6)`,
-      [event.type, event.title, event.daysAhead, event.venue, event.description, event.imageUrl]
+      `INSERT INTO events (type, title, date, start_time, capacity, venue, description)
+       VALUES ($1, $2, CURRENT_DATE + $3::INT, $4, $5, $6, $7)`,
+      [event.type, event.title, event.daysAhead, event.startTime, event.capacity, event.venue, event.description]
     );
   }
 
@@ -127,30 +139,40 @@ const insertDemoContent = async (client) => {
   }
 
   for (const poll of POLLS) {
-    await client.query(
-      `WITH new_poll AS (
-         INSERT INTO polls (title, description, expires_at)
-         VALUES ($1, $2, NOW() + MAKE_INTERVAL(days => $3::INT))
-         RETURNING id
-       )
-       INSERT INTO poll_options (poll_id, label)
-       SELECT new_poll.id, UNNEST($4::TEXT[]) FROM new_poll`,
-      [poll.title, poll.description, poll.daysOpen, poll.options]
+    const { rows } = await client.query(
+      `INSERT INTO polls (title, description, expires_at)
+       VALUES ($1, $2, NOW() + MAKE_INTERVAL(days => $3::INT))
+       RETURNING id`,
+      [poll.title, poll.description, poll.daysOpen]
     );
+    for (const option of poll.options) {
+      await client.query(
+        `WITH new_option AS (
+           INSERT INTO poll_options (poll_id, label) VALUES ($1, $2) RETURNING id
+         )
+         INSERT INTO poll_votes (poll_id, option_id, created_at)
+         SELECT $1, new_option.id, NOW() - INTERVAL '2 days'
+           FROM new_option, GENERATE_SERIES(1, $3::INT)`,
+        [rows[0].id, option.label, option.votes]
+      );
+    }
   }
 
   for (const item of NEWS) {
     await client.query(
-      'INSERT INTO campus_news (title, summary, body, link, image_url) VALUES ($1, $2, $3, $4, $5)',
-      [item.title, item.summary, item.body, 'https://murdoch.edu.au', '/assets/dashboardhat.png']
+      `INSERT INTO campus_news (title, summary, body, published_at)
+       VALUES ($1, $2, $3, NOW() - MAKE_INTERVAL(days => $4::INT))`,
+      [item.title, item.summary, item.body, item.daysAgo]
     );
   }
 
-  await client.query(
-    `INSERT INTO student_spotlights (student_name, major, class_year, achievements, quote, image_url)
-     VALUES ($1, $2, $3, $4, $5, $6)`,
-    [SPOTLIGHT.name, SPOTLIGHT.major, SPOTLIGHT.classYear, SPOTLIGHT.achievements, SPOTLIGHT.quote, SPOTLIGHT.imageUrl]
-  );
+  for (const item of CALENDAR_ITEMS) {
+    await client.query(
+      `INSERT INTO calendar_items (title, start_time, location, category)
+       VALUES ($1, (CURRENT_DATE + $2::INT + $3::TIME) AT TIME ZONE 'Asia/Singapore', $4, $5)`,
+      [item.title, item.daysAhead, item.time, item.location, item.category]
+    );
+  }
 };
 
 module.exports = { insertDemoContent };

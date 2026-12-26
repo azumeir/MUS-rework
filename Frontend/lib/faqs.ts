@@ -1,3 +1,5 @@
+import { emailEnabled } from './features';
+
 export type FaqTopic = 'Signing in' | 'Classes and events' | 'Pass and offers' | 'Merchandise' | 'Privacy';
 
 export interface Faq {
@@ -5,34 +7,37 @@ export interface Faq {
   topic: FaqTopic;
   question: string;
   answer: string;
+  needsEmail?: boolean;
 }
 
 export const FAQ_TOPICS: FaqTopic[] = ['Signing in', 'Classes and events', 'Pass and offers', 'Merchandise', 'Privacy'];
 
-export const FAQS: Faq[] = [
+const ALL_FAQS: Faq[] = [
   {
     id: 'sign-in',
     topic: 'Signing in',
     question: 'How do I sign in?',
-    answer: 'Use your email address and password. You can also choose to have a 6-digit code emailed to you instead.',
+    answer: 'Choose a demo account on the sign-in page, or type your email address and password.',
   },
   {
     id: 'reset-password',
     topic: 'Signing in',
     question: 'I forgot my password. What now?',
     answer: 'Choose Forgot password on the sign-in page. We email you a 6-digit code, then you set a new password.',
+    needsEmail: true,
   },
   {
     id: 'staff-accounts',
     topic: 'Signing in',
     question: 'How do staff get an account?',
-    answer: 'Staff and administrator accounts cannot be created from the sign-up page. An administrator adds them.',
+    answer: 'An administrator adds them from the Accounts page.',
   },
   {
     id: 'phone',
     topic: 'Signing in',
     question: 'Which phone numbers can I sign up with?',
     answer: 'Singapore numbers with 8 digits, for example +65 8123 4567.',
+    needsEmail: true,
   },
   {
     id: 'units',
@@ -83,3 +88,5 @@ export const FAQS: Faq[] = [
     answer: 'The privacy page lists it. You can change your cookie choices at any time.',
   },
 ];
+
+export const FAQS = ALL_FAQS.filter((faq) => emailEnabled || !faq.needsEmail);

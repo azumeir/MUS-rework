@@ -1,6 +1,6 @@
 /**
  * Database Migration & Seeding Runner
- * Executes schema.sql and optionally seed.sql against DATABASE_URL (Supabase or Local)
+ * Executes schema.sql and optionally the starter content against DATABASE_URL (Supabase or Local)
  */
 
 const fs = require('fs');
@@ -29,6 +29,8 @@ if (fs.existsSync(rootEnv)) {
 }
 
 const { applySchema } = require('../Backend/src/db/schema');
+const { insertDemoContent } = require('../Backend/src/db/demoContent');
+const { seedMerchandiseData, seedTimetable, seedUsersData } = require('../Backend/src/db/seeds');
 const { createPoolConfig } = require('../Backend/src/config/pool');
 
 const connectionString = process.env.DATABASE_URL;
@@ -55,10 +57,10 @@ async function run() {
 
     const shouldSeed = process.argv.includes('--seed');
     if (shouldSeed) {
-      const seedPath = path.join(__dirname, 'seed.sql');
-      console.log(`[Migration] Applying starter seeds from: ${seedPath}`);
-      const seedSql = fs.readFileSync(seedPath, 'utf8');
-      await client.query(seedSql);
+      await seedMerchandiseData(client);
+      await insertDemoContent(client);
+      await seedUsersData(client);
+      await seedTimetable(client);
       console.log('[Migration] Seed dataset applied successfully.');
     }
 

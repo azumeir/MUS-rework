@@ -58,7 +58,7 @@ export default function ActivePollsWidget({
                         />
                         <span className="relative flex justify-between gap-3">
                           <span className="break-words min-w-0">{option.name}</span>
-                          <span>{share}%</span>
+                          {Boolean(poll.totalVotes) && <span>{share}%</span>}
                         </span>
                       </button>
                     );

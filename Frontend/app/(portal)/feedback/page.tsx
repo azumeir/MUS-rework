@@ -11,7 +11,7 @@ import { page, PageHeader } from '@/components/ui';
 export default function FeedbackPage() {
   const { isAuthenticated } = useAuth();
   const [category, setCategory] = useState('General Campus Experience');
-  const [rating, setRating] = useState(5);
+  const [rating, setRating] = useState(0);
   const [hoverRating, setHoverRating] = useState(0);
   const [comments, setComments] = useState('');
   const [facilityLocation, setFacilityLocation] = useState('');
@@ -82,7 +82,7 @@ export default function FeedbackPage() {
     try {
       await feedbackApi.submit({
         category,
-        rating,
+        rating: rating || undefined,
         message: comments.trim(),
         facilityLocation: category.toLowerCase().includes('facilities') ? facilityLocation : undefined,
         isAnonymous,
@@ -97,6 +97,7 @@ export default function FeedbackPage() {
           : 'Thank you. Your feedback was sent to campus staff.',
       });
       setComments('');
+      setRating(0);
       setFacilityLocation('');
       handleRemoveAttachment();
       loadSubmissions();

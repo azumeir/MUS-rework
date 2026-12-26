@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
+import { homePathFor } from '@/lib/roles';
 
 interface RoleGuardProps {
   children: React.ReactNode;
@@ -49,18 +50,7 @@ export default function RoleGuard({
 
     // 2. Role permission check for authenticated users
     if (allowedRoles && allowedRoles.length > 0 && !hasPermission) {
-      let fallback = '/';
-      if (isAuthenticated) {
-        if (normalizedCurrentRole.includes('admin')) {
-          fallback = '/admin/dashboard';
-        } else if (normalizedCurrentRole.includes('staff')) {
-          fallback = '/staff/dashboard';
-        } else if (normalizedCurrentRole.includes('guest') || normalizedCurrentRole.includes('visitor')) {
-          fallback = '/guest';
-        } else {
-          fallback = '/dashboard';
-        }
-      }
+      const fallback = isAuthenticated ? homePathFor(role) : '/';
 
       if (pathname !== fallback) {
         router.replace(fallback);
@@ -72,7 +62,7 @@ export default function RoleGuard({
     isAuthenticated,
     allowedRoles,
     hasPermission,
-    normalizedCurrentRole,
+    role,
     pathname,
     router,
   ]);

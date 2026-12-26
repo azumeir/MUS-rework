@@ -1,7 +1,7 @@
 const { getPool } = require('../db');
 const { insertDemoContent } = require('../db/demoContent');
 const merchandiseCatalog = require('../db/murdochMerchandiseCatalog.json');
-const { seedDashboardData, seedMerchandiseData, seedTimetable, seedUsersData } = require('../db/seeds');
+const { seedMerchandiseData, seedTimetable, seedUsersData } = require('../db/seeds');
 
 const SINGAPORE_OFFSET_MS = 8 * 60 * 60 * 1000;
 
@@ -76,7 +76,6 @@ const runReset = async (day, { onlyIfDue }) => {
     await seedTimetable(client);
     await insertDemoContent(client);
     await seedUsersData(client, { overwrite: true });
-    await seedDashboardData(client);
 
     await client.query(
       'INSERT INTO sandbox_resets (reset_day) VALUES ($1::DATE) ON CONFLICT (reset_day) DO UPDATE SET reset_at = NOW()',

@@ -114,7 +114,8 @@ export default function AnalysisPage() {
                           <p className="flex justify-between gap-4 text-base">
                             <span>{option.name}</span>
                             <span>
-                              {option.votes}, {option.percentage}%
+                              {option.votes} {option.votes === 1 ? 'vote' : 'votes'}
+                              {poll.totalVotes > 0 && `, ${option.percentage}%`}
                             </span>
                           </p>
                           <div className="mt-1 h-2 bg-neutral-200 dark:bg-neutral-800">

@@ -1,9 +1,6 @@
 import React from 'react';
-import type { Metadata } from 'next';
 import PrivacyChoicesButton from '@/components/PrivacyChoicesButton';
 import { page, PageHeader } from '@/components/ui';
-
-export const metadata: Metadata = { title: 'Privacy and terms - MUSEngage' };
 
 const heading = 'text-xl font-bold mb-3';
 const list = 'list-disc pl-5 space-y-2';
